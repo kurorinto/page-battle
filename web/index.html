@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0a0e31" />
+    <title>Page Battle · 网页大战</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="screen" aria-label="Page Battle 游戏画面"></canvas>
+    <header>
+      <div id="record">
+        <canvas id="trophy" width="16" height="13"></canvas><span>最高分</span
+        ><b id="best">000000</b>
+      </div>
+      <div id="status" hidden>
+        <div><b id="score"></b> <strong id="combo"></strong></div>
+        <div id="health"></div>
+      </div>
+      <div id="stage" hidden></div>
+      <nav>
+        <button class="icon" id="pause" hidden title="暂停 (P)" aria-label="暂停">
+          <svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z" /></svg>
+        </button>
+        <button class="icon" id="help" title="玩法说明" aria-label="玩法说明">
+          <svg viewBox="0 0 20 20">
+            <path d="M5 2h10v2h2v6h-3v2h-2v2H8v-4h3V8h2V5H7v3H3V4h2zM8 16h4v3H8z" />
+          </svg>
+        </button>
+        <button class="icon" id="sound" title="音效" aria-label="音效">
+          <svg viewBox="0 0 20 20">
+            <path d="M1 7h4V5h2V3h3v14H7v-2H5v-2H1z" />
+            <path id="on" d="M12 6h2v2h1v4h-1v2h-2zM15 3h2v2h2v10h-2v2h-2v-2h2V5h-2z" />
+            <path id="off" d="M12 7h2v2h2V7h2v2h-2v2h2v2h-2v-2h-2v2h-2v-2h2V9h-2z" />
+          </svg>
+        </button>
+        <button class="icon" id="full" title="全屏 (F)" aria-label="全屏">
+          <svg viewBox="0 0 20 20">
+            <path d="M2 2h6v3H5v3H2zM12 2h6v6h-3V5h-3zM2 12h3v3h3v3H2zM15 12h3v6h-6v-3h3z" />
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main id="menu">
+      <h1>PAGE BATTLE</h1>
+      <div class="options">
+        <button class="primary" id="start">
+          <svg viewBox="0 0 16 16"><path d="M2 1h3v2h3v2h3v2h3v2h-3v2H8v2H5v2H2z" /></svg>开始游戏
+        </button>
+        <button id="custom">
+          <svg viewBox="0 0 20 20">
+            <path
+              fill-rule="evenodd"
+              d="M1 2h18v16H1zM3 4v11l5-6 3 4 2-2 4 4V4zM12 6h3v3h-3z"
+            /></svg
+          >导入截图
+        </button>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+      </div>
+      <footer id="keys">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span
+        ><span><kbd>空格</kbd> 射击</span><span><kbd>Shift</kbd> 冲刺</span
+        ><span><kbd>P</kbd> 暂停</span>
+      </footer>
+      <footer id="touch">拖动飞船移动 · 自动射击 · 双击冲刺</footer>
+    </main>
+    <div id="powers" hidden><span id="dash"></span><span id="bonus"></span></div>
+    <dialog id="modal" aria-labelledby="title">
+      <h2 id="title"></h2>
+      <div id="message"></div>
+      <button id="accept" class="primary"></button>
+      <button id="back">返回主菜单</button>
+    </dialog>
+    <script type="module" src="main.mjs"></script>
+  </body>
+</html>

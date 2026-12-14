@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f1">
+<title>Page Battle · 在工作页面上尽情破坏！</title>
+<style>/* INSTALL_STYLES */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><canvas width="36" height="29" class="mini"></canvas>Page Battle</div>
+  <a class="download" href="data:text/html;base64,BOOKMARK_FILE" download="Page Battle Bookmarks.html">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载书签文件
+  </a>
+</header>
+<main>
+  <section class="copy">
+    <div class="tag"><i></i> 浏览器书签小游戏</div>
+    <h1>在工作页面上<br><em>尽情破坏！</em></h1>
+    <p>把飞船带到你正在看的网页上。<br>打掉按钮、标题和图片，按 <kbd>Esc</kbd> 一键还原。</p>
+    <div class="actions">
+      <a class="drag" href="BOOKMARK_URL" id="bookmark" draggable="true" title="Page Battle">
+        <svg viewBox="0 0 20 26" fill="currentColor"><path d="M2 1h5v5H2zM12 1h5v5h-5zM2 10h5v5H2zM12 10h5v5h-5zM2 19h5v5H2zM12 19h5v5h-5z"/></svg>Page Battle
+      </a>
+      <a class="try" href="BOOKMARK_URL" id="try" draggable="false"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 1v18l15-9z"/></svg>在本页试玩</a>
+    </div>
+    <div class="arrow">
+      <svg viewBox="0 0 48 32"><path d="M45 26Q17 32 10 4M3 14 10 3l11 7"/></svg>
+      把黄色按钮拖到书签栏
+    </div>
+  </section>
+  <section class="scene" aria-label="可破坏的工作页面示例">
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i><b>work.local</b><span>×</span></div>
+      <article>
+        <div class="title"><span>今日待办</span><b>03</b></div>
+        <div class="task lavender">修改第 18 版方案</div>
+        <div class="task mint">参加一个超长会议</div>
+        <div class="task coral">下班前交周报</div>
+      </article>
+    </div>
+    <div class="fx" aria-hidden="true">
+      <svg class="boom" viewBox="0 0 140 120"><path stroke="#141728" stroke-width="4" fill="#ff735d" d="M3 68 30 52 8 17 49 32 57 2 75 30 120 6 105 43 137 51 105 68 129 103 83 87 65 118 50 86 15 104 29 73Z"/><path fill="#ffde56" d="M30 64 52 53 40 34 66 45 73 28 79 47 104 41 92 61 108 73 82 71 68 94 62 73 42 82 50 66Z"/></svg>
+      <span class="points">+100</span>
+      <div class="bits"></div>
+      <div class="shots"></div>
+    </div>
+    <canvas width="48" height="52" id="page-battle-demo-ship"></canvas>
+    <svg class="shine" viewBox="0 0 80 80"><path d="M40 3Q44 36 77 40Q44 44 40 77Q36 44 3 40Q36 36 40 3Z" fill="#ffe254" stroke="#151725" stroke-width="4"/></svg>
+    <div class="cross">✦</div>
+  </section>
+</main>
+<footer>
+  <div class="keys">
+    <div><kbd>W</kbd>推进</div><div><kbd>A</kbd><kbd>D</kbd>转向</div><div><kbd>S</kbd>刹车</div><div><kbd>空格</kbd>射击</div><div><kbd>P</kbd>暂停</div><div><kbd>R</kbd>还原</div><div><kbd>Esc</kbd>退出</div>
+  </div>
+  <p>按 <strong>Ctrl + Shift + B</strong> 显示 Chrome 书签栏。拖入后，切到普通网页，点击 <strong>Page Battle</strong> 即可开玩。</p>
+</footer>
+<script>/* PREVIEW */</script>
+</body>
+</html>

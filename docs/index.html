@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f1">
+<title>Page Battle · 在工作页面上尽情破坏！</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #16182a;
+  --blue: #364fff;
+  --yellow: #ffda32;
+  --line: 3px solid var(--ink);
+  color: var(--ink);
+  font:
+    16px 'Microsoft YaHei',
+    'PingFang SC',
+    system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  background-color: #faf9f1;
+  background-image: radial-gradient(#d7d8d1 0.9px, transparent 1.1px);
+  background-size: 20px 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+header,
+main,
+footer {
+  width: min(86vw, 1260px);
+}
+header,
+.brand,
+.download,
+.tag,
+.actions,
+.drag,
+.arrow,
+.try,
+.bar,
+.task,
+.keys,
+.keys div,
+.title {
+  display: flex;
+  align-items: center;
+}
+header,
+.title {
+  justify-content: space-between;
+}
+header {
+  padding: clamp(24px, 4vh, 54px) 0;
+}
+.brand {
+  font:
+    1000 clamp(24px, 2.1vw, 32px) Arial,
+    sans-serif;
+  letter-spacing: -1.4px;
+  gap: 13px;
+  -webkit-text-stroke: 0.6px;
+}
+canvas {
+  image-rendering: pixelated;
+}
+.mini {
+  width: 44px;
+  transform: rotate(30deg);
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 800;
+}
+a:focus-visible {
+  outline: 4px solid var(--blue);
+  outline-offset: 6px;
+}
+.download {
+  font-size: 15px;
+  gap: 9px;
+  padding: 10px 0;
+}
+.download:hover,
+.try:hover {
+  color: var(--blue);
+}
+.download svg,
+.arrow svg {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.download svg {
+  width: 21px;
+}
+main {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: center;
+  flex: 1;
+  padding: clamp(36px, 5.8vh, 110px) 0 clamp(46px, 7.5vh, 110px);
+}
+.tag {
+  gap: 9px;
+  letter-spacing: 1px;
+  color: #2c42d6;
+  font-weight: 800;
+  font-size: clamp(14px, 1.12vw, 18px);
+}
+.tag i {
+  width: 12px;
+  aspect-ratio: 1;
+  background: #475bff;
+  box-shadow: 3px 3px #22285a;
+  transform: translateY(-1px);
+}
+h1 {
+  font-weight: 1000;
+  font-size: clamp(42px, 5.05vw, 76px);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  margin: 0.24em 0 0.32em;
+  -webkit-text-stroke: 0.028em;
+}
+em {
+  position: relative;
+  color: var(--blue);
+  font-style: normal;
+}
+em:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  height: 0.18em;
+  background: var(--yellow);
+  left: 0;
+  width: 89%;
+  bottom: 0.055em;
+  transform: rotate(-2.3deg);
+  clip-path: polygon(0 22%, 96% 0, 100% 80%, 1% 100%);
+}
+.copy p {
+  font-size: clamp(16px, 1.31vw, 21px);
+  line-height: 1.95;
+  margin: 0.5em 0 1.75em;
+  color: #424456;
+  font-weight: 500;
+}
+kbd {
+  font:
+    700 0.98em Consolas,
+    monospace;
+  display: inline-block;
+  border: 1.6px solid var(--ink);
+  border-bottom-width: 3px;
+  color: var(--ink);
+  background: white;
+  border-radius: 6px;
+  line-height: 1.05;
+  padding: 5px 9px;
+}
+.actions {
+  gap: clamp(15px, 2.15vw, 34px);
+}
+.drag {
+  background: var(--yellow);
+  border: var(--line);
+  box-shadow: 5px 5px 0 var(--ink);
+  border-radius: 12px;
+  gap: 0.68em;
+  padding: 0.84em 1.18em;
+  font:
+    900 clamp(19px, 1.65vw, 26px) Arial,
+    sans-serif;
+  cursor: grab;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+  white-space: nowrap;
+}
+.drag svg {
+  width: 0.74em;
+}
+.drag:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+.drag:active {
+  cursor: grabbing;
+}
+.try {
+  gap: 0.45em;
+  font-size: clamp(16px, 1.22vw, 20px);
+}
+.try svg {
+  width: 1.1em;
+}
+.arrow {
+  font-weight: 800;
+  gap: 10px;
+  font-size: clamp(14px, 1.08vw, 18px);
+  margin: 17px 0 0 5%;
+  transform: rotate(-3deg);
+  width: max-content;
+}
+.arrow svg {
+  width: 45px;
+  margin-top: -15px;
+}
+.scene {
+  position: relative;
+  aspect-ratio: 1.1;
+  font-size: min(1vw, 14.65px);
+  isolation: isolate;
+}
+.window {
+  position: absolute;
+  width: 83%;
+  left: 10%;
+  top: 5%;
+  transform: rotate(4deg);
+  background: #fff;
+  border: var(--line);
+  border-radius: 1.2em;
+  box-shadow: 0.68em 0.72em 0 var(--ink);
+  overflow: hidden;
+}
+.bar {
+  background: #e4e6ff;
+  border-bottom: var(--line);
+  height: 3.45em;
+  gap: 0.47em;
+  padding: 0 1.18em;
+}
+.bar i {
+  width: 1em;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  background: #ff806f;
+  border-radius: 50%;
+}
+.bar i:nth-child(2) {
+  background: #ffda32;
+}
+.bar i:nth-child(3) {
+  background: #71e5c1;
+}
+.bar b {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font:
+    700 1.18em Consolas,
+    monospace;
+}
+.bar span {
+  font: 700 1.85em Arial;
+  margin-left: auto;
+}
+article {
+  padding: 1.6em 2em 2.1em;
+}
+.title {
+  margin-bottom: 1.4em;
+}
+.title span {
+  font-weight: 1000;
+  font-size: 2.1em;
+  letter-spacing: -0.04em;
+}
+.title b {
+  font:
+    900 1.25em Consolas,
+    monospace;
+  padding: 0.16em 0.54em;
+  border-radius: 25px;
+  color: white;
+  background: var(--ink);
+}
+.task {
+  height: 3em;
+  gap: 0.8em;
+  border: 2px solid var(--ink);
+  border-radius: 0.46em;
+  padding: 0 0.9em;
+  font-size: 1.42em;
+  font-weight: 800;
+}
+.task + .task {
+  margin-top: 0.68em;
+}
+.task:before {
+  content: '';
+  width: 1.05em;
+  aspect-ratio: 1;
+  border: 2px solid;
+  border-radius: 0.18em;
+  background: white;
+}
+.task:after {
+  content: '···';
+  margin-left: auto;
+  font-size: 1.12em;
+}
+.lavender {
+  background: #d5ccff;
+}
+.mint {
+  background: #91eed7;
+}
+.coral {
+  background: #ffb3a5;
+}
+.fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#page-battle-demo-ship {
+  position: absolute;
+  width: 24%;
+  bottom: -11%;
+  left: 28%;
+  transform: rotate(29deg);
+  animation: float 2.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.boom {
+  position: absolute;
+  width: 29%;
+  left: 44%;
+  top: 51%;
+  transform: rotate(-7deg);
+}
+.points {
+  position: absolute;
+  left: 62%;
+  top: 46%;
+  font:
+    bold 2.5em Consolas,
+    monospace;
+  color: #ffde37;
+  -webkit-text-stroke: 0.16em var(--ink);
+  paint-order: stroke;
+  transform: rotate(8deg);
+}
+.bits {
+  position: absolute;
+  width: 0.85em;
+  height: 0.85em;
+  background: #ff735d;
+  left: 50%;
+  top: 51%;
+  transform: rotate(21deg);
+  box-shadow:
+    -2em 4em #465bff,
+    -3em 8em #ffca22,
+    1em 13em #18192b,
+    11em 7em #ff7947,
+    13em 4em #ffcd15,
+    15em 7em #384bfe,
+    10em 9em #15172b,
+    -1em -1em #ffdc43;
+}
+.shots {
+  position: absolute;
+  width: 0.82em;
+  height: 1.9em;
+  border: 2px solid var(--ink);
+  border-radius: 1em;
+  background: #ff665e;
+  top: 77%;
+  left: 47%;
+  transform: rotate(31deg);
+  box-shadow:
+    0 2.35em 0 -2px #ff665e,
+    0 2.35em 0 #16182a;
+}
+.shine {
+  position: absolute;
+  width: 12%;
+  top: -1%;
+  right: -1%;
+  transform: rotate(12deg);
+}
+.cross {
+  position: absolute;
+  font-size: 4em;
+  top: 20%;
+  left: -3%;
+  transform: rotate(-12deg);
+  color: var(--blue);
+}
+html:has(canvas[data-page-battle]) :is(.fx, #page-battle-demo-ship) {
+  visibility: hidden;
+}
+footer {
+  padding-bottom: clamp(22px, 4vh, 64px);
+}
+.keys {
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 1.25em 2.25em;
+  border: 2px solid var(--ink);
+  border-radius: 13px;
+  background: white;
+  box-shadow: 3px 4px var(--ink);
+  font-weight: 700;
+  font-size: clamp(14px, 1.15vw, 18px);
+}
+.keys div {
+  gap: 0.4em;
+}
+.keys kbd {
+  background: #f5f5fb;
+}
+.keys kbd:last-child {
+  margin-right: 0.25em;
+}
+footer p {
+  text-align: center;
+  color: #606273;
+  line-height: 1.7;
+  margin: 1.7em 0 0;
+  font-size: clamp(13px, 1vw, 16px);
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6%) rotate(29deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page-battle-demo-ship {
+    animation: none;
+  }
+}
+@media (max-width: 960px) {
+  header,
+  main,
+  footer {
+    width: 91vw;
+  }
+  .keys {
+    justify-content: center;
+    padding: 1em;
+  }
+  .drag {
+    padding: 0.8em 0.9em;
+  }
+  .scene {
+    font-size: 1.07vw;
+  }
+}
+@media (max-width: 775px) {
+  header {
+    padding: 20px 0;
+  }
+  .brand {
+    font-size: 20px;
+    gap: 7px;
+  }
+  .mini {
+    width: 30px;
+  }
+  .download {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .download svg {
+    width: 17px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    padding: 26px 0 50px;
+    gap: 42px;
+  }
+  .copy {
+    text-align: center;
+  }
+  h1 {
+    font-size: min(12vw, 60px);
+  }
+  .tag,
+  .actions {
+    justify-content: center;
+  }
+  .copy p {
+    font-size: clamp(13px, 3.8vw, 17px);
+  }
+  .actions {
+    gap: 18px;
+  }
+  .drag {
+    font-size: 18px;
+  }
+  .try {
+    font-size: 15px;
+  }
+  .arrow {
+    margin-left: 7%;
+    font-size: 14px;
+  }
+  .scene {
+    font-size: min(2.16vw, 12px);
+    width: min(84vw, 460px);
+  }
+  .keys {
+    font-size: 13px;
+    gap: 12px 18px;
+  }
+  .keys kbd {
+    padding: 4px 6px;
+  }
+}
+
+@media (min-width: 970px) and (max-height: 820px) {
+  header {
+    padding: 20px 0;
+  }
+  main {
+    padding: 12px 0 40px;
+  }
+  .scene {
+    width: min(100%, 64vh);
+    font-size: min(1vw, 1.55vh);
+    justify-self: center;
+  }
+  .copy h1 {
+    font-size: min(5.05vw, 8.5vh);
+  }
+  .copy p {
+    margin: 0.4em 0 1.4em;
+  }
+  footer {
+    padding-bottom: 18px;
+  }
+  footer p {
+    margin-top: 1.3em;
+  }
+  .keys {
+    padding: 1em 2em;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><canvas width="36" height="29" class="mini"></canvas>Page Battle</div>
+  <a class="download" href="data:text/html;base64,PCFET0NUWVBFIE5FVFNDQVBFLUJvb2ttYXJrLWZpbGUtMT4KPE1FVEEgSFRUUC1FUVVJVj0iQ29udGVudC1UeXBlIiBDT05URU5UPSJ0ZXh0L2h0bWw7IGNoYXJzZXQ9VVRGLTgiPgo8VElUTEU+UGFnZSBCYXR0bGU8L1RJVExFPgo8SDE+Qm9va21hcmtzPC9IMT4KPERMPjxwPgogICAgPERUPjxIMyBQRVJTT05BTF9UT09MQkFSX0ZPTERFUj0idHJ1ZSI+Qm9va21hcmtzIGJhcjwvSDM+CiAgICA8REw+PHA+CiAgICAgICAgPERUPjxBIEhSRUY9ImphdmFzY3JpcHQ6dm9pZCUyMCgoKSUzRCUzRSU3QnZhciUyMGZ0JTNET2JqZWN0LmRlZmluZVByb3BlcnR5JTNCdmFyJTIweXQlM0QoZSUyQ3QlMkNuKSUzRCUzRXQlMjBpbiUyMGUlM0ZmdChlJTJDdCUyQyU3QmVudW1lcmFibGUlM0EhMCUyQ2NvbmZpZ3VyYWJsZSUzQSEwJTJDd3JpdGFibGUlM0EhMCUyQ3ZhbHVlJTNBbiU3RCklM0FlJTVCdCU1RCUzRG4lM0J2YXIlMjBaJTNEKGUlMkN0JTJDbiklM0QlM0UoeXQoZSUyQ3R5cGVvZiUyMHQhJTNEJTIyc3ltYm9sJTIyJTNGdCUyQiUyMiUyMiUzQXQlMkNuKSUyQ24pJTNCdmFyJTIwXyUzRCU3QiUyMiUyMyUyMiUzQSUyMiUyMzBiMGQzMSUyMiUyQ24lM0ElMjIlMjMyNzIzNjElMjIlMkNiJTNBJTIyJTIzNDI0NmFjJTIyJTJDdiUzQSUyMiUyMzc1NjRlZiUyMiUyQ2wlM0ElMjIlMjNhZGFjZmYlMjIlMkN3JTNBJTIyJTIzZmZmYWYxJTIyJTJDcyUzQSUyMiUyM2FkZGRmZiUyMiUyQ2ElM0ElMjIlMjM1NzhmZGMlMjIlMkNjJTNBJTIyJTIzNDNlZWZmJTIyJTJDdCUzQSUyMiUyMzAwODNiZSUyMiUyQ3AlM0ElMjIlMjNmZjUzOGYlMjIlMkNyJTNBJTIyJTIzYmMyMzVlJTIyJTJDZCUzQSUyMiUyMzcwMWM2MyUyMiUyQ2glM0ElMjIlMjNmZmExYWMlMjIlMkNvJTNBJTIyJTIzZmY4NTNjJTIyJTJDeSUzQSUyMiUyM2ZmZGI0ZSUyMiUyQ20lM0ElMjIlMjM2ZGZmYWYlMjIlMkNnJTNBJTIyJTIzMTliYjliJTIyJTdEJTNCZnVuY3Rpb24lMjBGKGUlMkN0KSU3QmxldCUyMG4lM0Rkb2N1bWVudC5jcmVhdGVFbGVtZW50KCUyMmNhbnZhcyUyMiklM0JyZXR1cm4lMjBuLndpZHRoJTNETWF0aC5yb3VuZChlKSUyQ24uaGVpZ2h0JTNETWF0aC5yb3VuZCh0KSUyQ24lN0RmdW5jdGlvbiUyMGR0KGUlMkN0JTNEITApJTdCbGV0JTIwbiUzREYoZSU1QjAlNUQubGVuZ3RoKih0JTNGMiUzQTEpJTJDZS5sZW5ndGgpJTJDYSUzRG4uZ2V0Q29udGV4dCglMjIyZCUyMiklM0JyZXR1cm4lMjBlLmZvckVhY2goKHMlMkNyKSUzRCUzRSU1Qi4uLnMlNUQuZm9yRWFjaCgoYyUyQ2gpJTNEJTNFJTdCXyU1QmMlNUQlMjYlMjYoYS5maWxsU3R5bGUlM0RfJTVCYyU1RCUyQ2EuZmlsbFJlY3QoaCUyQ3IlMkMxJTJDMSklMkN0JTI2JTI2YS5maWxsUmVjdChuLndpZHRoLTEtaCUyQ3IlMkMxJTJDMSkpJTdEKSklMkNuJTdEdmFyJTIwJTI0JTNEZHQoJTVCJTIyLi4uLi4uLi4uLi4uLi4uLiUyMyUyMyUyMiUyQyUyMi4uLi4uLi4uLi4uLi4uLiUyM3d3JTIyJTJDJTIyLi4uLi4uLi4uLi4uLi4uJTIzc3clMjIlMkMlMjIuLi4uLi4uLi4uLi4uLiUyM2FzdyUyMiUyQyUyMi4uLi4uLi4uLi4uLi4uJTIzYXN3JTIyJTJDJTIyLi4uLi4uLi4uLi4uLiUyM2Fzd3clMjIlMkMlMjIuLi4uLi4uLi4uLi4uJTIzYXN3dyUyMiUyQyUyMi4uLi4uLi4uLi4uLiUyM2Jzd3d3JTIyJTJDJTIyLi4uLi4uLi4uLi4uJTIzYXN3bm4lMjIlMkMlMjIuLi4uLi4uLi4uLiUyM2Fzd25jYyUyMiUyQyUyMi4uLi4uLi4uLi4uJTIzYXduY3d3JTIyJTJDJTIyLi4uLi4lMjMuLi4uLiUyM3N3JTIzY3djJTIyJTJDJTIyLi4uLiUyM3clMjMuLi4lMjNhc3clMjNjY2MlMjIlMkMlMjIuLi4uJTIzaCUyMy4uLiUyM3N3dyUyM3R0YyUyMiUyQyUyMi4uLi4lMjNwJTIzLi4lMjNhc3d3JTIzYnR0JTIyJTJDJTIyLi4uLiUyM3ByJTIzJTIzYXN3d3dubmJiJTIyJTJDJTIyLi4uJTIzaHBwJTIzYXN3d3dzc2FubiUyMiUyQyUyMi4uLiUyM2hwcGFzd3dzc3d3d2FhJTIyJTJDJTIyLi4uJTIzcHJuc3d3c2F3d3d3d3clMjIlMkMlMjIuLiUyM2hwcm53d2Fibnd3d3d3dyUyMiUyQyUyMi4uJTIzaHBybmFiYiUyM253c3BwcHAlMjIlMkMlMjIuJTIzaHByYXdzbiUyMyUyM25zd3NoaHAlMjIlMkMlMjIuJTIzcHBhc3diJTIzbm5iYXN3d3d3JTIyJTJDJTIyJTIzaHBhc3diJTIzbnN3JTIzbmFzd3d3JTIyJTJDJTIyJTIzcGFzd2IlMjNuc3d3JTIzbmJiYWFhJTIyJTJDJTIyJTIzcmF3biUyM25zYWFiJTIzJTIzbm5ubm4lMjIlMkMlMjIlMjNibiUyMyUyM25uYm5ubiUyMyUyM2JjY2NjJTIyJTJDJTIyJTIzJTIzJTIzLi4uJTIzYmNjYiUyMyUyMyUyMyUyMyUyMyUyMyUyMyUyMiUyQyUyMi4uLi4uLi4lMjMlMjMlMjMlMjMuLi4uLi4uJTIyJTVEKSUzQmZ1bmN0aW9uJTIwdHQoZSUyQ3QlMkNuJTJDYSUyQ3MlMkNyKSU3QmxldCUyMGMlM0RhJTJGMzYlM0Jmb3IobGV0JTIwaCUyMG9mJTVCLTElMkMwJTJDMSU1RCklN0JsZXQlMjB5JTNEdCUyQmgqYyo5JTJDZCUzRG4lMkJjKihoJTNGMTIlM0ExMSklMkNiJTNEKHIlM0YyJTNBMSkqKGglM0YxJTNBMS42KSooNSUyQk1hdGguc2luKHMqMzYlMkJoKSoxLjMpKmMlM0Jmb3IobGV0JTIwbSUzRDAlM0JtJTNDMyUzQm0lMkIlMkIpJTdCbGV0JTIwdSUzRChoJTNGMiUzQTMpLW0qLjclM0JlLmZpbGxTdHlsZSUzRCU1QiUyMiUyM2Y3NDQ3NCUyMiUyQyUyMiUyM2ZmOTIyZSUyMiUyQyUyMiUyM2ZmZjM2ZiUyMiU1RCU1Qm0lNUQlMkNlLmZpbGxSZWN0KHktdSpjJTJDZCUyQzIqdSpjJTJDYiooLjYtLjE1NSptKSklMkNlLmZpbGxSZWN0KHktdSpjKi40NiUyQ2QlMkMuOTIqdSpjJTJDYiooMS0uMjQqbSkpJTdEJTdEJTdEdmFyJTIweCUzRC4wMDgzMzMzMzMzMzMzMzMzMzMlM0JmdW5jdGlvbiUyMEIoZSUyQ3QlMkNuJTJDYSUyQ3MpJTdCbGV0JTIwciUzRE1hdGguZXhwKC1hKnMpJTNCcmV0dXJuJTVCZSUyQm4qcyUyQih0LW4pKigxLXIpJTJGYSUyQ24lMkIodC1uKSpyJTVEJTdEZnVuY3Rpb24lMjBQKGUlMkN0KSU3QnJldHVybiUyMHQlM0UwJTNGKGUlMjV0JTJCdCklMjV0JTNBMCU3RGZ1bmN0aW9uJTIwZXQoZSUyQ3QlMkNuJTJDYSUyQ3MpJTdCbGV0JTIwciUzRHQucmlnaHQtdC5sZWZ0JTNCZS5hbmdsZSUyQiUzRHIqNC42NSpuJTNCbGV0JTIwYyUzRHQuYnJha2UlM0Y4JTNBMi4xNSUyQ2glM0QodC50aHJ1c3QlM0YxMTkwJTNBMCklMkZjJTNCJTVCZS54JTJDZS52eCU1RCUzREIoZS54JTJDZS52eCUyQ01hdGguc2luKGUuYW5nbGUpKmglMkNjJTJDbiklMkMlNUJlLnklMkNlLnZ5JTVEJTNEQihlLnklMkNlLnZ5JTJDLU1hdGguY29zKGUuYW5nbGUpKmglMkNjJTJDbiklMkNlLnglM0RQKGUueCUyQ2EpJTJDZS55JTNEUChlLnklMkNzKSU3RGZ1bmN0aW9uJTIwaXQoZSklN0JsZXQlMjB0JTNETWF0aC5zaW4oZS5hbmdsZSklMkNuJTNELU1hdGguY29zKGUuYW5nbGUpJTNCcmV0dXJuJTdCeCUzQWUueCUyQnQqMTklMkN5JTNBZS55JTJCbioxOSUyQ3Z4JTNBdCo5NDAlMkN2eSUzQW4qOTQwJTdEJTdEZnVuY3Rpb24lMjBzdChlJTJDdCUyQ24lMkNhKSU3QmxldCUyMHMlM0Rkb2N1bWVudC5lbGVtZW50RnJvbVBvaW50KGUlMkN0KSUzQmZvciglM0JzJTNGLnNoYWRvd1Jvb3QlM0YuZWxlbWVudEZyb21Qb2ludCUzQiklN0JsZXQlMjBoJTNEcy5zaGFkb3dSb290LmVsZW1lbnRGcm9tUG9pbnQoZSUyQ3QpJTNCaWYoIWglN0MlN0NoJTNEJTNEJTNEcyU3QyU3Q2guZ2V0Um9vdE5vZGUoKSElM0QlM0RzLnNoYWRvd1Jvb3QpYnJlYWslM0JzJTNEaCU3RGlmKCFzJTdDJTdDcyUzRCUzRCUzRG4lN0MlN0NzJTNEJTNEJTNEZG9jdW1lbnQuYm9keSU3QyU3Q3MlM0QlM0QlM0Rkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQpcmV0dXJuJTNCaWYocy5vd25lclNWR0VsZW1lbnQlMjYlMjYocyUzRHMub3duZXJTVkdFbGVtZW50KSUyQ2EuaGFzKHMpKXJldHVybiUyMGEuZ2V0KHMpJTNCaWYoYS5zZXQocyUyQ251bGwpJTJDIXMuc3R5bGUlN0MlN0NzLmlzQ29udGVudEVkaXRhYmxlJTdDJTdDcy5tYXRjaGVzKCUyMmlucHV0JTJDdGV4dGFyZWElMkNzZWxlY3QlMkNvcHRpb24lMkNpZnJhbWUlMkNvYmplY3QlMkNlbWJlZCUyQ2RpYWxvZyUyQyU1QnJvbGUlM0R0ZXh0Ym94JTVEJTIyKSlyZXR1cm4lM0JsZXQlMjByJTNEcy5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKSUzQmlmKCFyLndpZHRoJTdDJTdDIXIuaGVpZ2h0JTdDJTdDci53aWR0aCpyLmhlaWdodCUzRWlubmVyV2lkdGgqaW5uZXJIZWlnaHQqLjY1KXJldHVybiUzQmlmKCFzLm1hdGNoZXMoJTIyc3ZnJTJDcGljdHVyZSUyQ3ZpZGVvJTJDY2FudmFzJTJDYnV0dG9uJTJDYSUyMikpJTdCZm9yKGxldCUyMGglMjBvZihzLnNoYWRvd1Jvb3QlN0MlN0NzKS5jaGlsZHJlbilpZighKGgubG9jYWxOYW1lJTNEJTNEJTNEJTIyYnIlMjIlN0MlN0NoLmxvY2FsTmFtZSUzRCUzRCUzRCUyMndiciUyMiklMjYlMjYoaC5nZXRDbGllbnRSZWN0cygpLmxlbmd0aCU3QyU3Q2dldENvbXB1dGVkU3R5bGUoaCkuZGlzcGxheSUzRCUzRCUzRCUyMmNvbnRlbnRzJTIyKSlyZXR1cm4lN0RsZXQlMjBjJTNEJTdCbm9kZSUzQXMlMkNyZWN0JTNBciU3RCUzQnJldHVybiUyMGEuc2V0KHMlMkNjKSUyQ2MlN0R2YXIlMjBLJTNEY2xhc3MlN0Jjb25zdHJ1Y3RvcigpJTdCWih0aGlzJTJDJTIyY2hhbmdlcyUyMiUyQ25ldyUyME1hcCklN0RoaWRlKHQpJTdCaWYodGhpcy5jaGFuZ2VzLmhhcyh0KSlyZXR1cm4hMSUzQmxldCU3QnN0eWxlJTNBbiU3RCUzRHQlM0JyZXR1cm4lMjB0aGlzLmNoYW5nZXMuc2V0KHQlMkMlN0J2YWx1ZSUzQW4uZ2V0UHJvcGVydHlWYWx1ZSglMjJkaXNwbGF5JTIyKSUyQ3ByaW9yaXR5JTNBbi5nZXRQcm9wZXJ0eVByaW9yaXR5KCUyMmRpc3BsYXklMjIpJTJDaGFkU3R5bGUlM0F0Lmhhc0F0dHJpYnV0ZSglMjJzdHlsZSUyMiklN0QpJTJDbi5zZXRQcm9wZXJ0eSglMjJkaXNwbGF5JTIyJTJDJTIybm9uZSUyMiUyQyUyMmltcG9ydGFudCUyMiklMkMhMCU3RHJlcGFpcigpJTdCZm9yKGxldCU1QnQlMkNuJTVEb2YlMjB0aGlzLmNoYW5nZXMpJTdCbGV0JTdCc3R5bGUlM0FhJTdEJTNEdCUzQmEuZGlzcGxheSElM0QlM0QlMjJub25lJTIyJTdDJTdDYS5nZXRQcm9wZXJ0eVByaW9yaXR5KCUyMmRpc3BsYXklMjIpISUzRCUzRCUyMmltcG9ydGFudCUyMiU3QyU3QyhuLnZhbHVlJTNGYS5zZXRQcm9wZXJ0eSglMjJkaXNwbGF5JTIyJTJDbi52YWx1ZSUyQ24ucHJpb3JpdHkpJTNBYS5yZW1vdmVQcm9wZXJ0eSglMjJkaXNwbGF5JTIyKSUyQyFuLmhhZFN0eWxlJTI2JTI2dC5nZXRBdHRyaWJ1dGUoJTIyc3R5bGUlMjIpJTNEJTNEJTNEJTIyJTIyJTI2JTI2dC5yZW1vdmVBdHRyaWJ1dGUoJTIyc3R5bGUlMjIpKSU3RHRoaXMuY2hhbmdlcy5jbGVhcigpJTdEJTdEJTNCZnVuY3Rpb24lMjBudChlJTJDdCUyQ24pJTdCbGV0JTIwYSUzRGUudngqdCUyQ3MlM0RlLnZ5KnQlMkNyJTNETWF0aC5tYXgoMSUyQ01hdGguY2VpbChNYXRoLmh5cG90KGElMkNzKSkpJTJDYyUzRGUueCUyQ2glM0RlLnklM0Jmb3IobGV0JTIweSUzRDAlM0J5JTNDJTNEciUzQnklMkIlMkIpJTdCZS54JTNEYyUyQmEqeSUyRnIlMkNlLnklM0RoJTJCcyp5JTJGciUzQmxldCUyMGQlM0RuKGUueCUyQ2UueSklM0JpZihkKXJldHVybiUyMGQlN0QlN0R2YXIlMjB6JTNEU3ltYm9sLmZvciglMjJwYWdlLWJhdHRsZSUzQXNlc3Npb24lMjIpJTNCdHlwZW9mJTIwd2luZG93JTVCeiU1RCUzRCUzRCUyMmZ1bmN0aW9uJTIyJTNGd2luZG93JTVCeiU1RCgpJTNBZG9jdW1lbnQuYm9keSUyNiUyNnB0KCklM0JmdW5jdGlvbiUyMHB0KCklN0JsZXQlMjBlJTNERigxJTJDMSklMkN0JTNEZS5nZXRDb250ZXh0KCUyMjJkJTIyKSUzQmlmKCF0KXJldHVybiUzQmUuc2V0QXR0cmlidXRlKCUyMmRhdGEtcGFnZS1iYXR0bGUlMjIlMkMlMjIlMjIpJTJDZS5zZXRBdHRyaWJ1dGUoJTIyYXJpYS1oaWRkZW4lMjIlMkMlMjJ0cnVlJTIyKSUzQmxldCUyMG4lM0QlN0JhbGwlM0ElMjJpbml0aWFsJTIyJTJDcG9zaXRpb24lM0ElMjJmaXhlZCUyMiUyQ3RvcCUzQSUyMjAlMjIlMkNsZWZ0JTNBJTIyMCUyMiUyQ2Rpc3BsYXklM0ElMjJibG9jayUyMiUyQyUyMnBvaW50ZXItZXZlbnRzJTIyJTNBJTIybm9uZSUyMiUyQyUyMnotaW5kZXglMjIlM0ElMjIyMTQ3NDgzNjQ3JTIyJTJDd2lkdGglM0ElMjIxMDB2dyUyMiUyQ2hlaWdodCUzQSUyMjEwMHZoJTIyJTJDYmFja2dyb3VuZCUzQSUyMnRyYW5zcGFyZW50JTIyJTJDJTIyYm94LXNpemluZyUyMiUzQSUyMmJvcmRlci1ib3glMjIlN0QlM0Jmb3IobGV0JTVCbyUyQ2klNURvZiUyME9iamVjdC5lbnRyaWVzKG4pKWUuc3R5bGUuc2V0UHJvcGVydHkobyUyQ2klMkMlMjJpbXBvcnRhbnQlMjIpJTNCbGV0JTIwYSUzRGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCUyMnBhZ2UtYmF0dGxlLWRlbW8tc2hpcCUyMiklM0YuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCklMkNzJTNEJTdCeCUzQWElM0Yud2lkdGglM0ZhLmxlZnQlMkJhLndpZHRoJTJGMiUzQWlubmVyV2lkdGglMkYyJTJDeSUzQWElM0YuaGVpZ2h0JTNGYS50b3AlMkJhLmhlaWdodCUyRjIlM0Fpbm5lckhlaWdodCouNzIlMkNhbmdsZSUzQTAlMkN2eCUzQTAlMkN2eSUzQTAlN0QlMkNyJTNEbmV3JTIwU2V0JTJDYyUzRG5ldyUyMEslMkNoJTNEbmV3JTIwQWJvcnRDb250cm9sbGVyJTJDeSUyQ2QlMkNiJTJDbSUzRHBlcmZvcm1hbmNlLm5vdygpJTJDdSUzRDAlMkN3JTNEMCUyQ3ElM0QwJTJDdiUzRCU1QiU1RCUyQ3AlM0QlNUIlNUQlMkNJJTNEMCUyQ00lM0QwJTJDQSUzRDAlMkNrJTNEITElMkNSJTNEITElMkNDJTNEITElMkNOJTNEJTIyVyUyMCU1Q3U2M0E4JTVDdThGREIlMjAlMjAlMjBBJTIwRCUyMCU1Q3U4RjZDJTVDdTU0MTElMjAlMjAlMjBTJTIwJTVDdTUyMzklNUN1OEY2NiUyMCUyMCUyMCU1Q3U3QTdBJTVDdTY4M0MlMjAlNUN1NUMwNCU1Q3U1MUZCJTIwJTIwJTIwUiUyMCU1Q3U4RkQ4JTVDdTUzOUYlMjAlMjAlMjBFc2MlMjAlNUN1OTAwMCU1Q3U1MUZBJTIyJTJDViUzRDYlM0JmdW5jdGlvbiUyMGooKSU3QnklM0Rpbm5lcldpZHRoJTJDZCUzRGlubmVySGVpZ2h0JTNCbGV0JTIwbyUzRE1hdGgubWluKGRldmljZVBpeGVsUmF0aW8lN0MlN0MxJTJDMiklM0JlLndpZHRoJTNEeSpvJTJDZS5oZWlnaHQlM0RkKm8lMkN0LnNldFRyYW5zZm9ybShvJTJDMCUyQzAlMkNvJTJDMCUyQzApJTJDdC5pbWFnZVNtb290aGluZ0VuYWJsZWQlM0QhMSUyQ3MueCUzRFAocy54JTJDeSklMkNzLnklM0RQKHMueSUyQ2QpJTJDVygpJTdEZnVuY3Rpb24lMjBTKCklN0JyLmNsZWFyKCklMkNSJTNEQyUzRCExJTJDbSUzRHBlcmZvcm1hbmNlLm5vdygpJTJDdSUzRDAlN0RmdW5jdGlvbiUyMEgoKSU3QmNhbmNlbEFuaW1hdGlvbkZyYW1lKGIpJTJDaC5hYm9ydCgpJTJDZS5yZW1vdmUoKSUyQ2RlbGV0ZSUyMHdpbmRvdyU1QnolNUQlMkNjLnJlcGFpcigpJTdEZnVuY3Rpb24lMjBnKG8lMkNpKSU3QndpbmRvdy5hZGRFdmVudExpc3RlbmVyKG8lMkNpJTJDJTdCY2FwdHVyZSUzQSEwJTJDc2lnbmFsJTNBaC5zaWduYWwlN0QpJTdEbGV0JTIwb3QlM0QlNUIlMjJBcnJvd1VwJTIyJTJDJTIyQXJyb3dEb3duJTIyJTJDJTIyQXJyb3dMZWZ0JTIyJTJDJTIyQXJyb3dSaWdodCUyMiUyQyUyMktleVclMjIlMkMlMjJLZXlBJTIyJTJDJTIyS2V5RCUyMiUyQyUyMktleVMlMjIlMkMlMjJTcGFjZSUyMiUyQyUyMktleVAlMjIlMkMlMjJLZXlSJTIyJTJDJTIyRXNjYXBlJTIyJTVEJTNCZnVuY3Rpb24lMjBVKG8pJTdCaWYoby50eXBlJTNEJTNEJTNEJTIya2V5dXAlMjIpJTdCci5kZWxldGUoby5jb2RlKSUyNiUyNihvLnByZXZlbnREZWZhdWx0KCklMkNvLnN0b3BQcm9wYWdhdGlvbigpKSUzQnJldHVybiU3RGlmKCEoIW90LmluY2x1ZGVzKG8uY29kZSklN0MlN0NvLmlzQ29tcG9zaW5nJTdDJTdDby5tZXRhS2V5JTdDJTdDby5jdHJsS2V5JTdDJTdDby5hbHRLZXkpKSU3QmlmKG8uY29kZSElM0QlM0QlMjJFc2NhcGUlMjIpJTdCbGV0JTIwaSUzRG8uY29tcG9zZWRQYXRoKCklNUIwJTVEJTNCaWYoaSUzRi5pc0NvbnRlbnRFZGl0YWJsZSU3QyU3Q2klM0YuY2xvc2VzdCUzRi4oJTIyaW5wdXQlMkN0ZXh0YXJlYSUyQ3NlbGVjdCUyQyU1QnJvbGUlM0R0ZXh0Ym94JTVEJTIyKSU3QyU3Q2slMjYlMjZvLmNvZGUhJTNEJTNEJTIyS2V5UCUyMilyZXR1cm4lN0RpZihvLnByZXZlbnREZWZhdWx0KCklMkNvLnN0b3BJbW1lZGlhdGVQcm9wYWdhdGlvbigpJTJDIW8ucmVwZWF0KSU3QmlmKG8uY29kZSUzRCUzRCUzRCUyMkVzY2FwZSUyMiklN0JIKCklM0JyZXR1cm4lN0RpZihvLmNvZGUlM0QlM0QlM0QlMjJLZXlQJTIyKSU3QmslM0QhayUyQ1MoKSUyQ1coKSUzQnJldHVybiU3RGlmKG8uY29kZSUzRCUzRCUzRCUyMktleVIlMjIpJTdCYy5yZXBhaXIoKSUyQ3YlM0QlNUIlNUQlMkNwJTNEJTVCJTVEJTJDSSUzRE0lM0RBJTNEMCUyQ04lM0QlMjIlNUN1OTg3NSU1Q3U5NzYyJTVDdTVERjIlNUN1OEZEOCU1Q3U1MzlGJTIwJTVDeEI3JTIwJTVDdTUzRUYlNUN1NEVFNSU1Q3U5MUNEJTVDdTY1QjAlNUN1NUYwMCU1Q3U3MDZCJTIyJTJDViUzRHclMkIxLjUlMkNTKCklM0JyZXR1cm4lN0RyLmFkZChvLmNvZGUpJTJDby5jb2RlJTNEJTNEJTNEJTIyU3BhY2UlMjIlMjYlMjYoUiUzRCEwKSU3RCU3RCU3RGZ1bmN0aW9uJTIwYXQobyUyQ2kpJTdCbGV0JTdCbm9kZSUzQWwlMkNyZWN0JTNBZiU3RCUzRG8lMkNUJTNEZ2V0Q29tcHV0ZWRTdHlsZShsKSUyQ0clM0QlNUIlMjIlMjNmZmNiMzYlMjIlMkMlMjIlMjNmZjU4NzElMjIlMkMlMjIlMjM1OGVjZmYlMjIlMkNULmNvbG9yJTJDVC5iYWNrZ3JvdW5kQ29sb3IlNUQlM0JpZighYy5oaWRlKGwpKXJldHVybiUzQk0lM0R3JTNDQSUzRk0lMkIxJTNBMSUyQ0ElM0R3JTJCMS40NSUzQmxldCUyMEolM0QxMDAqTWF0aC5taW4oNSUyQ00pJTNCSSUyQiUzREolM0JsZXQlMjBEJTNETWF0aC5taW4oTWF0aC5tYXgoaS54JTJDZi5sZWZ0KSUyQ2YucmlnaHQpJTJDTCUzRE1hdGgubWluKE1hdGgubWF4KGkueSUyQ2YudG9wKSUyQ2YuYm90dG9tKSUyQ2h0JTNETWF0aC5taW4oNDAlMkMxMiUyQk1hdGguY2VpbChNYXRoLnNxcnQoZi53aWR0aCpmLmhlaWdodCklMkY2KSklM0Jmb3IobGV0JTIwRSUzRDAlM0JFJTNDaHQlM0JFJTJCJTJCKSU3QmxldCUyMFElM0RNYXRoLnJhbmRvbSgpKjIqTWF0aC5QSSUyQ1glM0Q2MCUyQk1hdGgucmFuZG9tKCkqMjkwJTJDbHQlM0RmLmxlZnQlMkJNYXRoLnJhbmRvbSgpKmYud2lkdGglMkNjdCUzRGYudG9wJTJCTWF0aC5yYW5kb20oKSpmLmhlaWdodCUzQnAucHVzaCglN0J4JTNBRSUyNTIlM0ZsdCUzQUQlMkN5JTNBRSUyNTIlM0ZjdCUzQUwlMkN2eCUzQVgqTWF0aC5jb3MoUSklMkN2eSUzQU1hdGguc2luKFEpKlgtODAlMkNzaXplJTNBMyUyQk1hdGgucmFuZG9tKCkqOCUyQ2NvbG9yJTNBRyU1QkUlMjU1JTVEJTJDbGlmZSUzQS4zMiUyQk1hdGgucmFuZG9tKCkqLjM1JTdEKSU3RHAucHVzaCglN0J4JTNBRCUyQ3klM0FMJTJDdnglM0EwJTJDdnklM0EtNjIlMkN0ZXh0JTNBJTIyJTJCJTIyJTJCSiUyQ2xpZmUlM0EuNjglN0QpJTJDcC5wdXNoKCU3QnglM0FEJTJDeSUzQUwlMkN2eCUzQTAlMkN2eSUzQTAlMkNyaW5nJTNBITAlMkNsaWZlJTNBLjIxJTdEKSUyQ3AubGVuZ3RoJTNFNDgwJTI2JTI2cC5zcGxpY2UoMCUyQ3AubGVuZ3RoLTQ4MCklN0RmdW5jdGlvbiUyMHJ0KG8pJTdCdyUyQiUzRHglM0JsZXQlMjBpJTNEKGwlMkNmKSUzRCUzRU51bWJlcihyLmhhcyhsKSU3QyU3Q3IuaGFzKGYpKSUzQkMlM0RpKCUyMktleVclMjIlMkMlMjJBcnJvd1VwJTIyKSUyQ2V0KHMlMkMlN0J0aHJ1c3QlM0FDJTJDYnJha2UlM0FpKCUyMktleVMlMjIlMkMlMjJBcnJvd0Rvd24lMjIpJTJDbGVmdCUzQWkoJTIyS2V5QSUyMiUyQyUyMkFycm93TGVmdCUyMiklMkNyaWdodCUzQWkoJTIyS2V5RCUyMiUyQyUyMkFycm93UmlnaHQlMjIpJTdEJTJDeCUyQ3klMkNkKSUyQyhSJTdDJTdDci5oYXMoJTIyU3BhY2UlMjIpKSUyNiUyNnclM0UlM0RxJTI2JTI2KHYucHVzaChpdChzKSklMkNxJTNEdyUyQi4wOTgpJTJDUiUzRCExJTJDdi5sZW5ndGglMjYlMjYodiUzRHYuZmlsdGVyKGwlM0QlM0UlN0JsZXQlMjBmJTNEbnQobCUyQ3glMkNvKSUzQnJldHVybiUyMGYlM0YoYXQoZiUyQ2wpJTJDITEpJTNBbC54JTNFJTNEMCUyNiUyNmwueSUzRSUzRDAlMjYlMjZsLnglM0N5JTI2JTI2bC55JTNDZCU3RCkpJTJDcC5sZW5ndGglMjYlMjYocCUzRHAuZmlsdGVyKGwlM0QlM0UobC54JTJCJTNEbC52eCp4JTJDbC55JTJCJTNEbC52eSp4JTJDbC5zaXplJTI2JTI2KGwudnklMkIlM0Q3NDAqeCklMkNsLmxpZmUtJTNEeCUyQ2wubGlmZSUzRTApKSklN0RmdW5jdGlvbiUyME8obyUyQ2klMkNsJTNEITEpJTdCdC5mb250JTNEJTIyYm9sZCUyMCUyMiUyQihsJTNGMTMlM0ExNSklMkIlMjdweCUyMENvbnNvbGFzJTJDJTIwJTIyTWljcm9zb2Z0JTIwWWFIZWklMjIlMkMlMjBzYW5zLXNlcmlmJTI3JTNCbGV0JTIwZiUzRE1hdGgubWluKHktMTYlMkNNYXRoLmNlaWwodC5tZWFzdXJlVGV4dChvKS53aWR0aCklMkIzMiklM0J0LmZpbGxTdHlsZSUzRCUyMnJnYmEoMTQlMkMxNiUyQzQ1JTJDLjkyKSUyMiUyQ3QuYmVnaW5QYXRoKCklMkN0LnJvdW5kUmVjdCgoeS1mKSUyRjIlMkNpJTJDZiUyQzM0JTJDOCklMkN0LmZpbGwoKSUyQ3QuZmlsbFN0eWxlJTNEbCUzRiUyMiUyM2ZmZiUyMiUzQSUyMiUyM2ZmZGY1ZCUyMiUyQ3QuZmlsbFRleHQobyUyQ3klMkYyJTJDaSUyQjE4JTJDZi0xNiklN0RmdW5jdGlvbiUyMFcoKSU3QnQuY2xlYXJSZWN0KDAlMkMwJTJDeSUyQ2QpJTJDdC50ZXh0QWxpZ24lM0QlMjJjZW50ZXIlMjIlMkN0LnRleHRCYXNlbGluZSUzRCUyMm1pZGRsZSUyMiUyQ3QubGluZUNhcCUzRCUyMnJvdW5kJTIyJTNCZm9yKGxldCUyMGklMjBvZiUyMHYpdC5iZWdpblBhdGgoKSUyQ3QubW92ZVRvKGkueCUyQ2kueSklMkN0LmxpbmVUbyhpLngtaS52eCouMDE0JTJDaS55LWkudnkqLjAxNCklMkN0LnN0cm9rZVN0eWxlJTNEJTIyJTIzMzQxODVjJTIyJTJDdC5saW5lV2lkdGglM0Q4JTJDdC5zdHJva2UoKSUyQ3Quc3Ryb2tlU3R5bGUlM0QlMjIlMjNmZjRlNmElMjIlMkN0LmxpbmVXaWR0aCUzRDUlMkN0LnN0cm9rZSgpJTJDdC5zdHJva2VTdHlsZSUzRCUyMiUyM2ZmZjhiMCUyMiUyQ3QubGluZVdpZHRoJTNEMiUyQ3Quc3Ryb2tlKCklM0Jmb3IobGV0JTIwaSUyMG9mJTIwcCl0Lmdsb2JhbEFscGhhJTNETWF0aC5taW4oMSUyQ2kubGlmZSo0KSUyQ2kudGV4dCUzRih0LmZvbnQlM0QlMjJib2xkJTIwMThweCUyMENvbnNvbGFzJTJDJTIwbW9ub3NwYWNlJTIyJTJDdC5zdHJva2VTdHlsZSUzRCUyMiUyMzE3MTMzMSUyMiUyQ3QubGluZVdpZHRoJTNENSUyQ3Quc3Ryb2tlVGV4dChpLnRleHQlMkNpLnglMkNpLnkpJTJDdC5maWxsU3R5bGUlM0QlMjIlMjNmZmVhNjElMjIlMkN0LmZpbGxUZXh0KGkudGV4dCUyQ2kueCUyQ2kueSkpJTNBaS5yaW5nJTNGKHQuYmVnaW5QYXRoKCklMkN0LmFyYyhpLnglMkNpLnklMkMoLjIxLWkubGlmZSkqMjQ1JTJDMCUyQ01hdGguUEkqMiklMkN0LnN0cm9rZVN0eWxlJTNEJTIyJTIzZmY5ZjFjJTIyJTJDdC5saW5lV2lkdGglM0RpLmxpZmUqMjUlMkN0LnN0cm9rZSgpKSUzQSh0LnNhdmUoKSUyQ3QudHJhbnNsYXRlKGkueCUyQ2kueSklMkN0LnJvdGF0ZShpLmxpZmUqMTIpJTJDdC5maWxsU3R5bGUlM0RpLmNvbG9yJTJDdC5maWxsUmVjdCgtaS5zaXplJTJGMiUyQy1pLnNpemUlMkYyJTJDaS5zaXplJTJDaS5zaXplKSUyQ3QucmVzdG9yZSgpKSUzQnQuZ2xvYmFsQWxwaGElM0QxJTJDdC5zYXZlKCklMkN0LnRyYW5zbGF0ZShzLnglMkNzLnkpJTJDdC5yb3RhdGUocy5hbmdsZSklMkN0dCh0JTJDMCUyQzAlMkM0NiUyQ3clMkNDKSUyQ3QuZHJhd0ltYWdlKCUyNCUyQy0yMyUyQy0xOSUyQzQ2JTJDMzgpJTJDdC5yZXN0b3JlKCklM0JsZXQlMjBvJTNEdyUzQ0ElMjYlMjZNJTNFMSUzRiUyMiUyMCUyMCU1Q3hENyUyMiUyQk0lM0ElMjIlMjIlM0JPKGslM0YlMjIlNUN1NjY4MiU1Q3U1MDVDJTIwJTIwJTIwUCUyMCU1Q3U3RUU3JTVDdTdFRUQlMjAlMjAlMjBFc2MlMjAlNUN1OEZEOCU1Q3U1MzlGJTVDdTVFNzYlNUN1OTAwMCU1Q3U1MUZBJTIyJTNBJTIyUEFHRSUyMEJBVFRMRSUyMCUyMCUyMCUyMiUyQlN0cmluZyhJKS5wYWRTdGFydCg2JTJDJTIyMCUyMiklMkJvJTJCJTIyJTIwJTIwJTIwJTVDeEI3JTIwJTIwJTIwJTIyJTJCYy5jaGFuZ2VzLnNpemUlMkIlMjIlMjAlNUN1NEUyQSU1Q3U1MTQzJTVDdTdEMjAlMjIlMkMxNCklMkMhayUyNiUyNnclM0NWJTI2JTI2TyhOJTJDTWF0aC5tYXgoNTglMkNkLTUyKSUyQyEwKSU3RGZ1bmN0aW9uJTIwWShvKSU3QmlmKCFlLmlzQ29ubmVjdGVkKSU3QkgoKSUzQnJldHVybiU3RGxldCUyMGklM0RNYXRoLm1heCgwJTJDTWF0aC5taW4oLjA4JTJDKG8tbSklMkYxZTMpKSUzQmlmKG0lM0RvJTJDIWslMjYlMjYodSUyQiUzRGklMkN1JTNFJTNEeCkpJTdCbGV0JTIwbCUzRG5ldyUyME1hcCUyQ2YlM0QoVCUyQ0cpJTNEJTNFc3QoVCUyQ0clMkNlJTJDbCklM0Jmb3IoJTNCdSUzRSUzRHglM0IpcnQoZiklMkN1LSUzRHglM0JXKCklN0RiJTNEcmVxdWVzdEFuaW1hdGlvbkZyYW1lKFkpJTdEZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmFwcGVuZENoaWxkKGUpJTJDd2luZG93JTVCeiU1RCUzREglMkNnKCUyMmtleWRvd24lMjIlMkNVKSUyQ2coJTIya2V5dXAlMjIlMkNVKSUyQ2coJTIycmVzaXplJTIyJTJDaiklMkNnKCUyMmZvY3VzaW4lMjIlMkNTKSUyQ2coJTIyYmx1ciUyMiUyQ1MpJTJDZyglMjJ2aXNpYmlsaXR5Y2hhbmdlJTIyJTJDUyklMkNnKCUyMnBhZ2VoaWRlJTIyJTJDSCklMkNqKCklMkNiJTNEcmVxdWVzdEFuaW1hdGlvbkZyYW1lKFkpJTdEJTdEKSgpJTNCIj5QYWdlIEJhdHRsZTwvQT4KICAgIDwvREw+PHA+CjwvREw+PHA+Cg==" download="Page Battle Bookmarks.html">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载书签文件
+  </a>
+</header>
+<main>
+  <section class="copy">
+    <div class="tag"><i></i> 浏览器书签小游戏</div>
+    <h1>在工作页面上<br><em>尽情破坏！</em></h1>
+    <p>把飞船带到你正在看的网页上。<br>打掉按钮、标题和图片，按 <kbd>Esc</kbd> 一键还原。</p>
+    <div class="actions">
+      <a class="drag" href="javascript:void%20(()%3D%3E%7Bvar%20ft%3DObject.defineProperty%3Bvar%20yt%3D(e%2Ct%2Cn)%3D%3Et%20in%20e%3Fft(e%2Ct%2C%7Benumerable%3A!0%2Cconfigurable%3A!0%2Cwritable%3A!0%2Cvalue%3An%7D)%3Ae%5Bt%5D%3Dn%3Bvar%20Z%3D(e%2Ct%2Cn)%3D%3E(yt(e%2Ctypeof%20t!%3D%22symbol%22%3Ft%2B%22%22%3At%2Cn)%2Cn)%3Bvar%20_%3D%7B%22%23%22%3A%22%230b0d31%22%2Cn%3A%22%23272361%22%2Cb%3A%22%234246ac%22%2Cv%3A%22%237564ef%22%2Cl%3A%22%23adacff%22%2Cw%3A%22%23fffaf1%22%2Cs%3A%22%23adddff%22%2Ca%3A%22%23578fdc%22%2Cc%3A%22%2343eeff%22%2Ct%3A%22%230083be%22%2Cp%3A%22%23ff538f%22%2Cr%3A%22%23bc235e%22%2Cd%3A%22%23701c63%22%2Ch%3A%22%23ffa1ac%22%2Co%3A%22%23ff853c%22%2Cy%3A%22%23ffdb4e%22%2Cm%3A%22%236dffaf%22%2Cg%3A%22%2319bb9b%22%7D%3Bfunction%20F(e%2Ct)%7Blet%20n%3Ddocument.createElement(%22canvas%22)%3Breturn%20n.width%3DMath.round(e)%2Cn.height%3DMath.round(t)%2Cn%7Dfunction%20dt(e%2Ct%3D!0)%7Blet%20n%3DF(e%5B0%5D.length*(t%3F2%3A1)%2Ce.length)%2Ca%3Dn.getContext(%222d%22)%3Breturn%20e.forEach((s%2Cr)%3D%3E%5B...s%5D.forEach((c%2Ch)%3D%3E%7B_%5Bc%5D%26%26(a.fillStyle%3D_%5Bc%5D%2Ca.fillRect(h%2Cr%2C1%2C1)%2Ct%26%26a.fillRect(n.width-1-h%2Cr%2C1%2C1))%7D))%2Cn%7Dvar%20%24%3Ddt(%5B%22................%23%23%22%2C%22...............%23ww%22%2C%22...............%23sw%22%2C%22..............%23asw%22%2C%22..............%23asw%22%2C%22.............%23asww%22%2C%22.............%23asww%22%2C%22............%23bswww%22%2C%22............%23aswnn%22%2C%22...........%23aswncc%22%2C%22...........%23awncww%22%2C%22.....%23.....%23sw%23cwc%22%2C%22....%23w%23...%23asw%23ccc%22%2C%22....%23h%23...%23sww%23ttc%22%2C%22....%23p%23..%23asww%23btt%22%2C%22....%23pr%23%23aswwwnnbb%22%2C%22...%23hpp%23aswwwssann%22%2C%22...%23hppaswwsswwwaa%22%2C%22...%23prnswwsawwwwww%22%2C%22..%23hprnwwabnwwwwww%22%2C%22..%23hprnabb%23nwspppp%22%2C%22.%23hprawsn%23%23nswshhp%22%2C%22.%23ppaswb%23nnbaswwww%22%2C%22%23hpaswb%23nsw%23naswww%22%2C%22%23paswb%23nsww%23nbbaaa%22%2C%22%23rawn%23nsaab%23%23nnnnn%22%2C%22%23bn%23%23nnbnnn%23%23bcccc%22%2C%22%23%23%23...%23bccb%23%23%23%23%23%23%23%22%2C%22.......%23%23%23%23.......%22%5D)%3Bfunction%20tt(e%2Ct%2Cn%2Ca%2Cs%2Cr)%7Blet%20c%3Da%2F36%3Bfor(let%20h%20of%5B-1%2C0%2C1%5D)%7Blet%20y%3Dt%2Bh*c*9%2Cd%3Dn%2Bc*(h%3F12%3A11)%2Cb%3D(r%3F2%3A1)*(h%3F1%3A1.6)*(5%2BMath.sin(s*36%2Bh)*1.3)*c%3Bfor(let%20m%3D0%3Bm%3C3%3Bm%2B%2B)%7Blet%20u%3D(h%3F2%3A3)-m*.7%3Be.fillStyle%3D%5B%22%23f74474%22%2C%22%23ff922e%22%2C%22%23fff36f%22%5D%5Bm%5D%2Ce.fillRect(y-u*c%2Cd%2C2*u*c%2Cb*(.6-.155*m))%2Ce.fillRect(y-u*c*.46%2Cd%2C.92*u*c%2Cb*(1-.24*m))%7D%7D%7Dvar%20x%3D.008333333333333333%3Bfunction%20B(e%2Ct%2Cn%2Ca%2Cs)%7Blet%20r%3DMath.exp(-a*s)%3Breturn%5Be%2Bn*s%2B(t-n)*(1-r)%2Fa%2Cn%2B(t-n)*r%5D%7Dfunction%20P(e%2Ct)%7Breturn%20t%3E0%3F(e%25t%2Bt)%25t%3A0%7Dfunction%20et(e%2Ct%2Cn%2Ca%2Cs)%7Blet%20r%3Dt.right-t.left%3Be.angle%2B%3Dr*4.65*n%3Blet%20c%3Dt.brake%3F8%3A2.15%2Ch%3D(t.thrust%3F1190%3A0)%2Fc%3B%5Be.x%2Ce.vx%5D%3DB(e.x%2Ce.vx%2CMath.sin(e.angle)*h%2Cc%2Cn)%2C%5Be.y%2Ce.vy%5D%3DB(e.y%2Ce.vy%2C-Math.cos(e.angle)*h%2Cc%2Cn)%2Ce.x%3DP(e.x%2Ca)%2Ce.y%3DP(e.y%2Cs)%7Dfunction%20it(e)%7Blet%20t%3DMath.sin(e.angle)%2Cn%3D-Math.cos(e.angle)%3Breturn%7Bx%3Ae.x%2Bt*19%2Cy%3Ae.y%2Bn*19%2Cvx%3At*940%2Cvy%3An*940%7D%7Dfunction%20st(e%2Ct%2Cn%2Ca)%7Blet%20s%3Ddocument.elementFromPoint(e%2Ct)%3Bfor(%3Bs%3F.shadowRoot%3F.elementFromPoint%3B)%7Blet%20h%3Ds.shadowRoot.elementFromPoint(e%2Ct)%3Bif(!h%7C%7Ch%3D%3D%3Ds%7C%7Ch.getRootNode()!%3D%3Ds.shadowRoot)break%3Bs%3Dh%7Dif(!s%7C%7Cs%3D%3D%3Dn%7C%7Cs%3D%3D%3Ddocument.body%7C%7Cs%3D%3D%3Ddocument.documentElement)return%3Bif(s.ownerSVGElement%26%26(s%3Ds.ownerSVGElement)%2Ca.has(s))return%20a.get(s)%3Bif(a.set(s%2Cnull)%2C!s.style%7C%7Cs.isContentEditable%7C%7Cs.matches(%22input%2Ctextarea%2Cselect%2Coption%2Ciframe%2Cobject%2Cembed%2Cdialog%2C%5Brole%3Dtextbox%5D%22))return%3Blet%20r%3Ds.getBoundingClientRect()%3Bif(!r.width%7C%7C!r.height%7C%7Cr.width*r.height%3EinnerWidth*innerHeight*.65)return%3Bif(!s.matches(%22svg%2Cpicture%2Cvideo%2Ccanvas%2Cbutton%2Ca%22))%7Bfor(let%20h%20of(s.shadowRoot%7C%7Cs).children)if(!(h.localName%3D%3D%3D%22br%22%7C%7Ch.localName%3D%3D%3D%22wbr%22)%26%26(h.getClientRects().length%7C%7CgetComputedStyle(h).display%3D%3D%3D%22contents%22))return%7Dlet%20c%3D%7Bnode%3As%2Crect%3Ar%7D%3Breturn%20a.set(s%2Cc)%2Cc%7Dvar%20K%3Dclass%7Bconstructor()%7BZ(this%2C%22changes%22%2Cnew%20Map)%7Dhide(t)%7Bif(this.changes.has(t))return!1%3Blet%7Bstyle%3An%7D%3Dt%3Breturn%20this.changes.set(t%2C%7Bvalue%3An.getPropertyValue(%22display%22)%2Cpriority%3An.getPropertyPriority(%22display%22)%2ChadStyle%3At.hasAttribute(%22style%22)%7D)%2Cn.setProperty(%22display%22%2C%22none%22%2C%22important%22)%2C!0%7Drepair()%7Bfor(let%5Bt%2Cn%5Dof%20this.changes)%7Blet%7Bstyle%3Aa%7D%3Dt%3Ba.display!%3D%3D%22none%22%7C%7Ca.getPropertyPriority(%22display%22)!%3D%3D%22important%22%7C%7C(n.value%3Fa.setProperty(%22display%22%2Cn.value%2Cn.priority)%3Aa.removeProperty(%22display%22)%2C!n.hadStyle%26%26t.getAttribute(%22style%22)%3D%3D%3D%22%22%26%26t.removeAttribute(%22style%22))%7Dthis.changes.clear()%7D%7D%3Bfunction%20nt(e%2Ct%2Cn)%7Blet%20a%3De.vx*t%2Cs%3De.vy*t%2Cr%3DMath.max(1%2CMath.ceil(Math.hypot(a%2Cs)))%2Cc%3De.x%2Ch%3De.y%3Bfor(let%20y%3D0%3By%3C%3Dr%3By%2B%2B)%7Be.x%3Dc%2Ba*y%2Fr%2Ce.y%3Dh%2Bs*y%2Fr%3Blet%20d%3Dn(e.x%2Ce.y)%3Bif(d)return%20d%7D%7Dvar%20z%3DSymbol.for(%22page-battle%3Asession%22)%3Btypeof%20window%5Bz%5D%3D%3D%22function%22%3Fwindow%5Bz%5D()%3Adocument.body%26%26pt()%3Bfunction%20pt()%7Blet%20e%3DF(1%2C1)%2Ct%3De.getContext(%222d%22)%3Bif(!t)return%3Be.setAttribute(%22data-page-battle%22%2C%22%22)%2Ce.setAttribute(%22aria-hidden%22%2C%22true%22)%3Blet%20n%3D%7Ball%3A%22initial%22%2Cposition%3A%22fixed%22%2Ctop%3A%220%22%2Cleft%3A%220%22%2Cdisplay%3A%22block%22%2C%22pointer-events%22%3A%22none%22%2C%22z-index%22%3A%222147483647%22%2Cwidth%3A%22100vw%22%2Cheight%3A%22100vh%22%2Cbackground%3A%22transparent%22%2C%22box-sizing%22%3A%22border-box%22%7D%3Bfor(let%5Bo%2Ci%5Dof%20Object.entries(n))e.style.setProperty(o%2Ci%2C%22important%22)%3Blet%20a%3Ddocument.getElementById(%22page-battle-demo-ship%22)%3F.getBoundingClientRect()%2Cs%3D%7Bx%3Aa%3F.width%3Fa.left%2Ba.width%2F2%3AinnerWidth%2F2%2Cy%3Aa%3F.height%3Fa.top%2Ba.height%2F2%3AinnerHeight*.72%2Cangle%3A0%2Cvx%3A0%2Cvy%3A0%7D%2Cr%3Dnew%20Set%2Cc%3Dnew%20K%2Ch%3Dnew%20AbortController%2Cy%2Cd%2Cb%2Cm%3Dperformance.now()%2Cu%3D0%2Cw%3D0%2Cq%3D0%2Cv%3D%5B%5D%2Cp%3D%5B%5D%2CI%3D0%2CM%3D0%2CA%3D0%2Ck%3D!1%2CR%3D!1%2CC%3D!1%2CN%3D%22W%20%5Cu63A8%5Cu8FDB%20%20%20A%20D%20%5Cu8F6C%5Cu5411%20%20%20S%20%5Cu5239%5Cu8F66%20%20%20%5Cu7A7A%5Cu683C%20%5Cu5C04%5Cu51FB%20%20%20R%20%5Cu8FD8%5Cu539F%20%20%20Esc%20%5Cu9000%5Cu51FA%22%2CV%3D6%3Bfunction%20j()%7By%3DinnerWidth%2Cd%3DinnerHeight%3Blet%20o%3DMath.min(devicePixelRatio%7C%7C1%2C2)%3Be.width%3Dy*o%2Ce.height%3Dd*o%2Ct.setTransform(o%2C0%2C0%2Co%2C0%2C0)%2Ct.imageSmoothingEnabled%3D!1%2Cs.x%3DP(s.x%2Cy)%2Cs.y%3DP(s.y%2Cd)%2CW()%7Dfunction%20S()%7Br.clear()%2CR%3DC%3D!1%2Cm%3Dperformance.now()%2Cu%3D0%7Dfunction%20H()%7BcancelAnimationFrame(b)%2Ch.abort()%2Ce.remove()%2Cdelete%20window%5Bz%5D%2Cc.repair()%7Dfunction%20g(o%2Ci)%7Bwindow.addEventListener(o%2Ci%2C%7Bcapture%3A!0%2Csignal%3Ah.signal%7D)%7Dlet%20ot%3D%5B%22ArrowUp%22%2C%22ArrowDown%22%2C%22ArrowLeft%22%2C%22ArrowRight%22%2C%22KeyW%22%2C%22KeyA%22%2C%22KeyD%22%2C%22KeyS%22%2C%22Space%22%2C%22KeyP%22%2C%22KeyR%22%2C%22Escape%22%5D%3Bfunction%20U(o)%7Bif(o.type%3D%3D%3D%22keyup%22)%7Br.delete(o.code)%26%26(o.preventDefault()%2Co.stopPropagation())%3Breturn%7Dif(!(!ot.includes(o.code)%7C%7Co.isComposing%7C%7Co.metaKey%7C%7Co.ctrlKey%7C%7Co.altKey))%7Bif(o.code!%3D%3D%22Escape%22)%7Blet%20i%3Do.composedPath()%5B0%5D%3Bif(i%3F.isContentEditable%7C%7Ci%3F.closest%3F.(%22input%2Ctextarea%2Cselect%2C%5Brole%3Dtextbox%5D%22)%7C%7Ck%26%26o.code!%3D%3D%22KeyP%22)return%7Dif(o.preventDefault()%2Co.stopImmediatePropagation()%2C!o.repeat)%7Bif(o.code%3D%3D%3D%22Escape%22)%7BH()%3Breturn%7Dif(o.code%3D%3D%3D%22KeyP%22)%7Bk%3D!k%2CS()%2CW()%3Breturn%7Dif(o.code%3D%3D%3D%22KeyR%22)%7Bc.repair()%2Cv%3D%5B%5D%2Cp%3D%5B%5D%2CI%3DM%3DA%3D0%2CN%3D%22%5Cu9875%5Cu9762%5Cu5DF2%5Cu8FD8%5Cu539F%20%5CxB7%20%5Cu53EF%5Cu4EE5%5Cu91CD%5Cu65B0%5Cu5F00%5Cu706B%22%2CV%3Dw%2B1.5%2CS()%3Breturn%7Dr.add(o.code)%2Co.code%3D%3D%3D%22Space%22%26%26(R%3D!0)%7D%7D%7Dfunction%20at(o%2Ci)%7Blet%7Bnode%3Al%2Crect%3Af%7D%3Do%2CT%3DgetComputedStyle(l)%2CG%3D%5B%22%23ffcb36%22%2C%22%23ff5871%22%2C%22%2358ecff%22%2CT.color%2CT.backgroundColor%5D%3Bif(!c.hide(l))return%3BM%3Dw%3CA%3FM%2B1%3A1%2CA%3Dw%2B1.45%3Blet%20J%3D100*Math.min(5%2CM)%3BI%2B%3DJ%3Blet%20D%3DMath.min(Math.max(i.x%2Cf.left)%2Cf.right)%2CL%3DMath.min(Math.max(i.y%2Cf.top)%2Cf.bottom)%2Cht%3DMath.min(40%2C12%2BMath.ceil(Math.sqrt(f.width*f.height)%2F6))%3Bfor(let%20E%3D0%3BE%3Cht%3BE%2B%2B)%7Blet%20Q%3DMath.random()*2*Math.PI%2CX%3D60%2BMath.random()*290%2Clt%3Df.left%2BMath.random()*f.width%2Cct%3Df.top%2BMath.random()*f.height%3Bp.push(%7Bx%3AE%252%3Flt%3AD%2Cy%3AE%252%3Fct%3AL%2Cvx%3AX*Math.cos(Q)%2Cvy%3AMath.sin(Q)*X-80%2Csize%3A3%2BMath.random()*8%2Ccolor%3AG%5BE%255%5D%2Clife%3A.32%2BMath.random()*.35%7D)%7Dp.push(%7Bx%3AD%2Cy%3AL%2Cvx%3A0%2Cvy%3A-62%2Ctext%3A%22%2B%22%2BJ%2Clife%3A.68%7D)%2Cp.push(%7Bx%3AD%2Cy%3AL%2Cvx%3A0%2Cvy%3A0%2Cring%3A!0%2Clife%3A.21%7D)%2Cp.length%3E480%26%26p.splice(0%2Cp.length-480)%7Dfunction%20rt(o)%7Bw%2B%3Dx%3Blet%20i%3D(l%2Cf)%3D%3ENumber(r.has(l)%7C%7Cr.has(f))%3BC%3Di(%22KeyW%22%2C%22ArrowUp%22)%2Cet(s%2C%7Bthrust%3AC%2Cbrake%3Ai(%22KeyS%22%2C%22ArrowDown%22)%2Cleft%3Ai(%22KeyA%22%2C%22ArrowLeft%22)%2Cright%3Ai(%22KeyD%22%2C%22ArrowRight%22)%7D%2Cx%2Cy%2Cd)%2C(R%7C%7Cr.has(%22Space%22))%26%26w%3E%3Dq%26%26(v.push(it(s))%2Cq%3Dw%2B.098)%2CR%3D!1%2Cv.length%26%26(v%3Dv.filter(l%3D%3E%7Blet%20f%3Dnt(l%2Cx%2Co)%3Breturn%20f%3F(at(f%2Cl)%2C!1)%3Al.x%3E%3D0%26%26l.y%3E%3D0%26%26l.x%3Cy%26%26l.y%3Cd%7D))%2Cp.length%26%26(p%3Dp.filter(l%3D%3E(l.x%2B%3Dl.vx*x%2Cl.y%2B%3Dl.vy*x%2Cl.size%26%26(l.vy%2B%3D740*x)%2Cl.life-%3Dx%2Cl.life%3E0)))%7Dfunction%20O(o%2Ci%2Cl%3D!1)%7Bt.font%3D%22bold%20%22%2B(l%3F13%3A15)%2B%27px%20Consolas%2C%20%22Microsoft%20YaHei%22%2C%20sans-serif%27%3Blet%20f%3DMath.min(y-16%2CMath.ceil(t.measureText(o).width)%2B32)%3Bt.fillStyle%3D%22rgba(14%2C16%2C45%2C.92)%22%2Ct.beginPath()%2Ct.roundRect((y-f)%2F2%2Ci%2Cf%2C34%2C8)%2Ct.fill()%2Ct.fillStyle%3Dl%3F%22%23fff%22%3A%22%23ffdf5d%22%2Ct.fillText(o%2Cy%2F2%2Ci%2B18%2Cf-16)%7Dfunction%20W()%7Bt.clearRect(0%2C0%2Cy%2Cd)%2Ct.textAlign%3D%22center%22%2Ct.textBaseline%3D%22middle%22%2Ct.lineCap%3D%22round%22%3Bfor(let%20i%20of%20v)t.beginPath()%2Ct.moveTo(i.x%2Ci.y)%2Ct.lineTo(i.x-i.vx*.014%2Ci.y-i.vy*.014)%2Ct.strokeStyle%3D%22%2334185c%22%2Ct.lineWidth%3D8%2Ct.stroke()%2Ct.strokeStyle%3D%22%23ff4e6a%22%2Ct.lineWidth%3D5%2Ct.stroke()%2Ct.strokeStyle%3D%22%23fff8b0%22%2Ct.lineWidth%3D2%2Ct.stroke()%3Bfor(let%20i%20of%20p)t.globalAlpha%3DMath.min(1%2Ci.life*4)%2Ci.text%3F(t.font%3D%22bold%2018px%20Consolas%2C%20monospace%22%2Ct.strokeStyle%3D%22%23171331%22%2Ct.lineWidth%3D5%2Ct.strokeText(i.text%2Ci.x%2Ci.y)%2Ct.fillStyle%3D%22%23ffea61%22%2Ct.fillText(i.text%2Ci.x%2Ci.y))%3Ai.ring%3F(t.beginPath()%2Ct.arc(i.x%2Ci.y%2C(.21-i.life)*245%2C0%2CMath.PI*2)%2Ct.strokeStyle%3D%22%23ff9f1c%22%2Ct.lineWidth%3Di.life*25%2Ct.stroke())%3A(t.save()%2Ct.translate(i.x%2Ci.y)%2Ct.rotate(i.life*12)%2Ct.fillStyle%3Di.color%2Ct.fillRect(-i.size%2F2%2C-i.size%2F2%2Ci.size%2Ci.size)%2Ct.restore())%3Bt.globalAlpha%3D1%2Ct.save()%2Ct.translate(s.x%2Cs.y)%2Ct.rotate(s.angle)%2Ctt(t%2C0%2C0%2C46%2Cw%2CC)%2Ct.drawImage(%24%2C-23%2C-19%2C46%2C38)%2Ct.restore()%3Blet%20o%3Dw%3CA%26%26M%3E1%3F%22%20%20%5CxD7%22%2BM%3A%22%22%3BO(k%3F%22%5Cu6682%5Cu505C%20%20%20P%20%5Cu7EE7%5Cu7EED%20%20%20Esc%20%5Cu8FD8%5Cu539F%5Cu5E76%5Cu9000%5Cu51FA%22%3A%22PAGE%20BATTLE%20%20%20%22%2BString(I).padStart(6%2C%220%22)%2Bo%2B%22%20%20%20%5CxB7%20%20%20%22%2Bc.changes.size%2B%22%20%5Cu4E2A%5Cu5143%5Cu7D20%22%2C14)%2C!k%26%26w%3CV%26%26O(N%2CMath.max(58%2Cd-52)%2C!0)%7Dfunction%20Y(o)%7Bif(!e.isConnected)%7BH()%3Breturn%7Dlet%20i%3DMath.max(0%2CMath.min(.08%2C(o-m)%2F1e3))%3Bif(m%3Do%2C!k%26%26(u%2B%3Di%2Cu%3E%3Dx))%7Blet%20l%3Dnew%20Map%2Cf%3D(T%2CG)%3D%3Est(T%2CG%2Ce%2Cl)%3Bfor(%3Bu%3E%3Dx%3B)rt(f)%2Cu-%3Dx%3BW()%7Db%3DrequestAnimationFrame(Y)%7Ddocument.documentElement.appendChild(e)%2Cwindow%5Bz%5D%3DH%2Cg(%22keydown%22%2CU)%2Cg(%22keyup%22%2CU)%2Cg(%22resize%22%2Cj)%2Cg(%22focusin%22%2CS)%2Cg(%22blur%22%2CS)%2Cg(%22visibilitychange%22%2CS)%2Cg(%22pagehide%22%2CH)%2Cj()%2Cb%3DrequestAnimationFrame(Y)%7D%7D)()%3B" id="bookmark" draggable="true" title="Page Battle">
+        <svg viewBox="0 0 20 26" fill="currentColor"><path d="M2 1h5v5H2zM12 1h5v5h-5zM2 10h5v5H2zM12 10h5v5h-5zM2 19h5v5H2zM12 19h5v5h-5z"/></svg>Page Battle
+      </a>
+      <a class="try" href="javascript:void%20(()%3D%3E%7Bvar%20ft%3DObject.defineProperty%3Bvar%20yt%3D(e%2Ct%2Cn)%3D%3Et%20in%20e%3Fft(e%2Ct%2C%7Benumerable%3A!0%2Cconfigurable%3A!0%2Cwritable%3A!0%2Cvalue%3An%7D)%3Ae%5Bt%5D%3Dn%3Bvar%20Z%3D(e%2Ct%2Cn)%3D%3E(yt(e%2Ctypeof%20t!%3D%22symbol%22%3Ft%2B%22%22%3At%2Cn)%2Cn)%3Bvar%20_%3D%7B%22%23%22%3A%22%230b0d31%22%2Cn%3A%22%23272361%22%2Cb%3A%22%234246ac%22%2Cv%3A%22%237564ef%22%2Cl%3A%22%23adacff%22%2Cw%3A%22%23fffaf1%22%2Cs%3A%22%23adddff%22%2Ca%3A%22%23578fdc%22%2Cc%3A%22%2343eeff%22%2Ct%3A%22%230083be%22%2Cp%3A%22%23ff538f%22%2Cr%3A%22%23bc235e%22%2Cd%3A%22%23701c63%22%2Ch%3A%22%23ffa1ac%22%2Co%3A%22%23ff853c%22%2Cy%3A%22%23ffdb4e%22%2Cm%3A%22%236dffaf%22%2Cg%3A%22%2319bb9b%22%7D%3Bfunction%20F(e%2Ct)%7Blet%20n%3Ddocument.createElement(%22canvas%22)%3Breturn%20n.width%3DMath.round(e)%2Cn.height%3DMath.round(t)%2Cn%7Dfunction%20dt(e%2Ct%3D!0)%7Blet%20n%3DF(e%5B0%5D.length*(t%3F2%3A1)%2Ce.length)%2Ca%3Dn.getContext(%222d%22)%3Breturn%20e.forEach((s%2Cr)%3D%3E%5B...s%5D.forEach((c%2Ch)%3D%3E%7B_%5Bc%5D%26%26(a.fillStyle%3D_%5Bc%5D%2Ca.fillRect(h%2Cr%2C1%2C1)%2Ct%26%26a.fillRect(n.width-1-h%2Cr%2C1%2C1))%7D))%2Cn%7Dvar%20%24%3Ddt(%5B%22................%23%23%22%2C%22...............%23ww%22%2C%22...............%23sw%22%2C%22..............%23asw%22%2C%22..............%23asw%22%2C%22.............%23asww%22%2C%22.............%23asww%22%2C%22............%23bswww%22%2C%22............%23aswnn%22%2C%22...........%23aswncc%22%2C%22...........%23awncww%22%2C%22.....%23.....%23sw%23cwc%22%2C%22....%23w%23...%23asw%23ccc%22%2C%22....%23h%23...%23sww%23ttc%22%2C%22....%23p%23..%23asww%23btt%22%2C%22....%23pr%23%23aswwwnnbb%22%2C%22...%23hpp%23aswwwssann%22%2C%22...%23hppaswwsswwwaa%22%2C%22...%23prnswwsawwwwww%22%2C%22..%23hprnwwabnwwwwww%22%2C%22..%23hprnabb%23nwspppp%22%2C%22.%23hprawsn%23%23nswshhp%22%2C%22.%23ppaswb%23nnbaswwww%22%2C%22%23hpaswb%23nsw%23naswww%22%2C%22%23paswb%23nsww%23nbbaaa%22%2C%22%23rawn%23nsaab%23%23nnnnn%22%2C%22%23bn%23%23nnbnnn%23%23bcccc%22%2C%22%23%23%23...%23bccb%23%23%23%23%23%23%23%22%2C%22.......%23%23%23%23.......%22%5D)%3Bfunction%20tt(e%2Ct%2Cn%2Ca%2Cs%2Cr)%7Blet%20c%3Da%2F36%3Bfor(let%20h%20of%5B-1%2C0%2C1%5D)%7Blet%20y%3Dt%2Bh*c*9%2Cd%3Dn%2Bc*(h%3F12%3A11)%2Cb%3D(r%3F2%3A1)*(h%3F1%3A1.6)*(5%2BMath.sin(s*36%2Bh)*1.3)*c%3Bfor(let%20m%3D0%3Bm%3C3%3Bm%2B%2B)%7Blet%20u%3D(h%3F2%3A3)-m*.7%3Be.fillStyle%3D%5B%22%23f74474%22%2C%22%23ff922e%22%2C%22%23fff36f%22%5D%5Bm%5D%2Ce.fillRect(y-u*c%2Cd%2C2*u*c%2Cb*(.6-.155*m))%2Ce.fillRect(y-u*c*.46%2Cd%2C.92*u*c%2Cb*(1-.24*m))%7D%7D%7Dvar%20x%3D.008333333333333333%3Bfunction%20B(e%2Ct%2Cn%2Ca%2Cs)%7Blet%20r%3DMath.exp(-a*s)%3Breturn%5Be%2Bn*s%2B(t-n)*(1-r)%2Fa%2Cn%2B(t-n)*r%5D%7Dfunction%20P(e%2Ct)%7Breturn%20t%3E0%3F(e%25t%2Bt)%25t%3A0%7Dfunction%20et(e%2Ct%2Cn%2Ca%2Cs)%7Blet%20r%3Dt.right-t.left%3Be.angle%2B%3Dr*4.65*n%3Blet%20c%3Dt.brake%3F8%3A2.15%2Ch%3D(t.thrust%3F1190%3A0)%2Fc%3B%5Be.x%2Ce.vx%5D%3DB(e.x%2Ce.vx%2CMath.sin(e.angle)*h%2Cc%2Cn)%2C%5Be.y%2Ce.vy%5D%3DB(e.y%2Ce.vy%2C-Math.cos(e.angle)*h%2Cc%2Cn)%2Ce.x%3DP(e.x%2Ca)%2Ce.y%3DP(e.y%2Cs)%7Dfunction%20it(e)%7Blet%20t%3DMath.sin(e.angle)%2Cn%3D-Math.cos(e.angle)%3Breturn%7Bx%3Ae.x%2Bt*19%2Cy%3Ae.y%2Bn*19%2Cvx%3At*940%2Cvy%3An*940%7D%7Dfunction%20st(e%2Ct%2Cn%2Ca)%7Blet%20s%3Ddocument.elementFromPoint(e%2Ct)%3Bfor(%3Bs%3F.shadowRoot%3F.elementFromPoint%3B)%7Blet%20h%3Ds.shadowRoot.elementFromPoint(e%2Ct)%3Bif(!h%7C%7Ch%3D%3D%3Ds%7C%7Ch.getRootNode()!%3D%3Ds.shadowRoot)break%3Bs%3Dh%7Dif(!s%7C%7Cs%3D%3D%3Dn%7C%7Cs%3D%3D%3Ddocument.body%7C%7Cs%3D%3D%3Ddocument.documentElement)return%3Bif(s.ownerSVGElement%26%26(s%3Ds.ownerSVGElement)%2Ca.has(s))return%20a.get(s)%3Bif(a.set(s%2Cnull)%2C!s.style%7C%7Cs.isContentEditable%7C%7Cs.matches(%22input%2Ctextarea%2Cselect%2Coption%2Ciframe%2Cobject%2Cembed%2Cdialog%2C%5Brole%3Dtextbox%5D%22))return%3Blet%20r%3Ds.getBoundingClientRect()%3Bif(!r.width%7C%7C!r.height%7C%7Cr.width*r.height%3EinnerWidth*innerHeight*.65)return%3Bif(!s.matches(%22svg%2Cpicture%2Cvideo%2Ccanvas%2Cbutton%2Ca%22))%7Bfor(let%20h%20of(s.shadowRoot%7C%7Cs).children)if(!(h.localName%3D%3D%3D%22br%22%7C%7Ch.localName%3D%3D%3D%22wbr%22)%26%26(h.getClientRects().length%7C%7CgetComputedStyle(h).display%3D%3D%3D%22contents%22))return%7Dlet%20c%3D%7Bnode%3As%2Crect%3Ar%7D%3Breturn%20a.set(s%2Cc)%2Cc%7Dvar%20K%3Dclass%7Bconstructor()%7BZ(this%2C%22changes%22%2Cnew%20Map)%7Dhide(t)%7Bif(this.changes.has(t))return!1%3Blet%7Bstyle%3An%7D%3Dt%3Breturn%20this.changes.set(t%2C%7Bvalue%3An.getPropertyValue(%22display%22)%2Cpriority%3An.getPropertyPriority(%22display%22)%2ChadStyle%3At.hasAttribute(%22style%22)%7D)%2Cn.setProperty(%22display%22%2C%22none%22%2C%22important%22)%2C!0%7Drepair()%7Bfor(let%5Bt%2Cn%5Dof%20this.changes)%7Blet%7Bstyle%3Aa%7D%3Dt%3Ba.display!%3D%3D%22none%22%7C%7Ca.getPropertyPriority(%22display%22)!%3D%3D%22important%22%7C%7C(n.value%3Fa.setProperty(%22display%22%2Cn.value%2Cn.priority)%3Aa.removeProperty(%22display%22)%2C!n.hadStyle%26%26t.getAttribute(%22style%22)%3D%3D%3D%22%22%26%26t.removeAttribute(%22style%22))%7Dthis.changes.clear()%7D%7D%3Bfunction%20nt(e%2Ct%2Cn)%7Blet%20a%3De.vx*t%2Cs%3De.vy*t%2Cr%3DMath.max(1%2CMath.ceil(Math.hypot(a%2Cs)))%2Cc%3De.x%2Ch%3De.y%3Bfor(let%20y%3D0%3By%3C%3Dr%3By%2B%2B)%7Be.x%3Dc%2Ba*y%2Fr%2Ce.y%3Dh%2Bs*y%2Fr%3Blet%20d%3Dn(e.x%2Ce.y)%3Bif(d)return%20d%7D%7Dvar%20z%3DSymbol.for(%22page-battle%3Asession%22)%3Btypeof%20window%5Bz%5D%3D%3D%22function%22%3Fwindow%5Bz%5D()%3Adocument.body%26%26pt()%3Bfunction%20pt()%7Blet%20e%3DF(1%2C1)%2Ct%3De.getContext(%222d%22)%3Bif(!t)return%3Be.setAttribute(%22data-page-battle%22%2C%22%22)%2Ce.setAttribute(%22aria-hidden%22%2C%22true%22)%3Blet%20n%3D%7Ball%3A%22initial%22%2Cposition%3A%22fixed%22%2Ctop%3A%220%22%2Cleft%3A%220%22%2Cdisplay%3A%22block%22%2C%22pointer-events%22%3A%22none%22%2C%22z-index%22%3A%222147483647%22%2Cwidth%3A%22100vw%22%2Cheight%3A%22100vh%22%2Cbackground%3A%22transparent%22%2C%22box-sizing%22%3A%22border-box%22%7D%3Bfor(let%5Bo%2Ci%5Dof%20Object.entries(n))e.style.setProperty(o%2Ci%2C%22important%22)%3Blet%20a%3Ddocument.getElementById(%22page-battle-demo-ship%22)%3F.getBoundingClientRect()%2Cs%3D%7Bx%3Aa%3F.width%3Fa.left%2Ba.width%2F2%3AinnerWidth%2F2%2Cy%3Aa%3F.height%3Fa.top%2Ba.height%2F2%3AinnerHeight*.72%2Cangle%3A0%2Cvx%3A0%2Cvy%3A0%7D%2Cr%3Dnew%20Set%2Cc%3Dnew%20K%2Ch%3Dnew%20AbortController%2Cy%2Cd%2Cb%2Cm%3Dperformance.now()%2Cu%3D0%2Cw%3D0%2Cq%3D0%2Cv%3D%5B%5D%2Cp%3D%5B%5D%2CI%3D0%2CM%3D0%2CA%3D0%2Ck%3D!1%2CR%3D!1%2CC%3D!1%2CN%3D%22W%20%5Cu63A8%5Cu8FDB%20%20%20A%20D%20%5Cu8F6C%5Cu5411%20%20%20S%20%5Cu5239%5Cu8F66%20%20%20%5Cu7A7A%5Cu683C%20%5Cu5C04%5Cu51FB%20%20%20R%20%5Cu8FD8%5Cu539F%20%20%20Esc%20%5Cu9000%5Cu51FA%22%2CV%3D6%3Bfunction%20j()%7By%3DinnerWidth%2Cd%3DinnerHeight%3Blet%20o%3DMath.min(devicePixelRatio%7C%7C1%2C2)%3Be.width%3Dy*o%2Ce.height%3Dd*o%2Ct.setTransform(o%2C0%2C0%2Co%2C0%2C0)%2Ct.imageSmoothingEnabled%3D!1%2Cs.x%3DP(s.x%2Cy)%2Cs.y%3DP(s.y%2Cd)%2CW()%7Dfunction%20S()%7Br.clear()%2CR%3DC%3D!1%2Cm%3Dperformance.now()%2Cu%3D0%7Dfunction%20H()%7BcancelAnimationFrame(b)%2Ch.abort()%2Ce.remove()%2Cdelete%20window%5Bz%5D%2Cc.repair()%7Dfunction%20g(o%2Ci)%7Bwindow.addEventListener(o%2Ci%2C%7Bcapture%3A!0%2Csignal%3Ah.signal%7D)%7Dlet%20ot%3D%5B%22ArrowUp%22%2C%22ArrowDown%22%2C%22ArrowLeft%22%2C%22ArrowRight%22%2C%22KeyW%22%2C%22KeyA%22%2C%22KeyD%22%2C%22KeyS%22%2C%22Space%22%2C%22KeyP%22%2C%22KeyR%22%2C%22Escape%22%5D%3Bfunction%20U(o)%7Bif(o.type%3D%3D%3D%22keyup%22)%7Br.delete(o.code)%26%26(o.preventDefault()%2Co.stopPropagation())%3Breturn%7Dif(!(!ot.includes(o.code)%7C%7Co.isComposing%7C%7Co.metaKey%7C%7Co.ctrlKey%7C%7Co.altKey))%7Bif(o.code!%3D%3D%22Escape%22)%7Blet%20i%3Do.composedPath()%5B0%5D%3Bif(i%3F.isContentEditable%7C%7Ci%3F.closest%3F.(%22input%2Ctextarea%2Cselect%2C%5Brole%3Dtextbox%5D%22)%7C%7Ck%26%26o.code!%3D%3D%22KeyP%22)return%7Dif(o.preventDefault()%2Co.stopImmediatePropagation()%2C!o.repeat)%7Bif(o.code%3D%3D%3D%22Escape%22)%7BH()%3Breturn%7Dif(o.code%3D%3D%3D%22KeyP%22)%7Bk%3D!k%2CS()%2CW()%3Breturn%7Dif(o.code%3D%3D%3D%22KeyR%22)%7Bc.repair()%2Cv%3D%5B%5D%2Cp%3D%5B%5D%2CI%3DM%3DA%3D0%2CN%3D%22%5Cu9875%5Cu9762%5Cu5DF2%5Cu8FD8%5Cu539F%20%5CxB7%20%5Cu53EF%5Cu4EE5%5Cu91CD%5Cu65B0%5Cu5F00%5Cu706B%22%2CV%3Dw%2B1.5%2CS()%3Breturn%7Dr.add(o.code)%2Co.code%3D%3D%3D%22Space%22%26%26(R%3D!0)%7D%7D%7Dfunction%20at(o%2Ci)%7Blet%7Bnode%3Al%2Crect%3Af%7D%3Do%2CT%3DgetComputedStyle(l)%2CG%3D%5B%22%23ffcb36%22%2C%22%23ff5871%22%2C%22%2358ecff%22%2CT.color%2CT.backgroundColor%5D%3Bif(!c.hide(l))return%3BM%3Dw%3CA%3FM%2B1%3A1%2CA%3Dw%2B1.45%3Blet%20J%3D100*Math.min(5%2CM)%3BI%2B%3DJ%3Blet%20D%3DMath.min(Math.max(i.x%2Cf.left)%2Cf.right)%2CL%3DMath.min(Math.max(i.y%2Cf.top)%2Cf.bottom)%2Cht%3DMath.min(40%2C12%2BMath.ceil(Math.sqrt(f.width*f.height)%2F6))%3Bfor(let%20E%3D0%3BE%3Cht%3BE%2B%2B)%7Blet%20Q%3DMath.random()*2*Math.PI%2CX%3D60%2BMath.random()*290%2Clt%3Df.left%2BMath.random()*f.width%2Cct%3Df.top%2BMath.random()*f.height%3Bp.push(%7Bx%3AE%252%3Flt%3AD%2Cy%3AE%252%3Fct%3AL%2Cvx%3AX*Math.cos(Q)%2Cvy%3AMath.sin(Q)*X-80%2Csize%3A3%2BMath.random()*8%2Ccolor%3AG%5BE%255%5D%2Clife%3A.32%2BMath.random()*.35%7D)%7Dp.push(%7Bx%3AD%2Cy%3AL%2Cvx%3A0%2Cvy%3A-62%2Ctext%3A%22%2B%22%2BJ%2Clife%3A.68%7D)%2Cp.push(%7Bx%3AD%2Cy%3AL%2Cvx%3A0%2Cvy%3A0%2Cring%3A!0%2Clife%3A.21%7D)%2Cp.length%3E480%26%26p.splice(0%2Cp.length-480)%7Dfunction%20rt(o)%7Bw%2B%3Dx%3Blet%20i%3D(l%2Cf)%3D%3ENumber(r.has(l)%7C%7Cr.has(f))%3BC%3Di(%22KeyW%22%2C%22ArrowUp%22)%2Cet(s%2C%7Bthrust%3AC%2Cbrake%3Ai(%22KeyS%22%2C%22ArrowDown%22)%2Cleft%3Ai(%22KeyA%22%2C%22ArrowLeft%22)%2Cright%3Ai(%22KeyD%22%2C%22ArrowRight%22)%7D%2Cx%2Cy%2Cd)%2C(R%7C%7Cr.has(%22Space%22))%26%26w%3E%3Dq%26%26(v.push(it(s))%2Cq%3Dw%2B.098)%2CR%3D!1%2Cv.length%26%26(v%3Dv.filter(l%3D%3E%7Blet%20f%3Dnt(l%2Cx%2Co)%3Breturn%20f%3F(at(f%2Cl)%2C!1)%3Al.x%3E%3D0%26%26l.y%3E%3D0%26%26l.x%3Cy%26%26l.y%3Cd%7D))%2Cp.length%26%26(p%3Dp.filter(l%3D%3E(l.x%2B%3Dl.vx*x%2Cl.y%2B%3Dl.vy*x%2Cl.size%26%26(l.vy%2B%3D740*x)%2Cl.life-%3Dx%2Cl.life%3E0)))%7Dfunction%20O(o%2Ci%2Cl%3D!1)%7Bt.font%3D%22bold%20%22%2B(l%3F13%3A15)%2B%27px%20Consolas%2C%20%22Microsoft%20YaHei%22%2C%20sans-serif%27%3Blet%20f%3DMath.min(y-16%2CMath.ceil(t.measureText(o).width)%2B32)%3Bt.fillStyle%3D%22rgba(14%2C16%2C45%2C.92)%22%2Ct.beginPath()%2Ct.roundRect((y-f)%2F2%2Ci%2Cf%2C34%2C8)%2Ct.fill()%2Ct.fillStyle%3Dl%3F%22%23fff%22%3A%22%23ffdf5d%22%2Ct.fillText(o%2Cy%2F2%2Ci%2B18%2Cf-16)%7Dfunction%20W()%7Bt.clearRect(0%2C0%2Cy%2Cd)%2Ct.textAlign%3D%22center%22%2Ct.textBaseline%3D%22middle%22%2Ct.lineCap%3D%22round%22%3Bfor(let%20i%20of%20v)t.beginPath()%2Ct.moveTo(i.x%2Ci.y)%2Ct.lineTo(i.x-i.vx*.014%2Ci.y-i.vy*.014)%2Ct.strokeStyle%3D%22%2334185c%22%2Ct.lineWidth%3D8%2Ct.stroke()%2Ct.strokeStyle%3D%22%23ff4e6a%22%2Ct.lineWidth%3D5%2Ct.stroke()%2Ct.strokeStyle%3D%22%23fff8b0%22%2Ct.lineWidth%3D2%2Ct.stroke()%3Bfor(let%20i%20of%20p)t.globalAlpha%3DMath.min(1%2Ci.life*4)%2Ci.text%3F(t.font%3D%22bold%2018px%20Consolas%2C%20monospace%22%2Ct.strokeStyle%3D%22%23171331%22%2Ct.lineWidth%3D5%2Ct.strokeText(i.text%2Ci.x%2Ci.y)%2Ct.fillStyle%3D%22%23ffea61%22%2Ct.fillText(i.text%2Ci.x%2Ci.y))%3Ai.ring%3F(t.beginPath()%2Ct.arc(i.x%2Ci.y%2C(.21-i.life)*245%2C0%2CMath.PI*2)%2Ct.strokeStyle%3D%22%23ff9f1c%22%2Ct.lineWidth%3Di.life*25%2Ct.stroke())%3A(t.save()%2Ct.translate(i.x%2Ci.y)%2Ct.rotate(i.life*12)%2Ct.fillStyle%3Di.color%2Ct.fillRect(-i.size%2F2%2C-i.size%2F2%2Ci.size%2Ci.size)%2Ct.restore())%3Bt.globalAlpha%3D1%2Ct.save()%2Ct.translate(s.x%2Cs.y)%2Ct.rotate(s.angle)%2Ctt(t%2C0%2C0%2C46%2Cw%2CC)%2Ct.drawImage(%24%2C-23%2C-19%2C46%2C38)%2Ct.restore()%3Blet%20o%3Dw%3CA%26%26M%3E1%3F%22%20%20%5CxD7%22%2BM%3A%22%22%3BO(k%3F%22%5Cu6682%5Cu505C%20%20%20P%20%5Cu7EE7%5Cu7EED%20%20%20Esc%20%5Cu8FD8%5Cu539F%5Cu5E76%5Cu9000%5Cu51FA%22%3A%22PAGE%20BATTLE%20%20%20%22%2BString(I).padStart(6%2C%220%22)%2Bo%2B%22%20%20%20%5CxB7%20%20%20%22%2Bc.changes.size%2B%22%20%5Cu4E2A%5Cu5143%5Cu7D20%22%2C14)%2C!k%26%26w%3CV%26%26O(N%2CMath.max(58%2Cd-52)%2C!0)%7Dfunction%20Y(o)%7Bif(!e.isConnected)%7BH()%3Breturn%7Dlet%20i%3DMath.max(0%2CMath.min(.08%2C(o-m)%2F1e3))%3Bif(m%3Do%2C!k%26%26(u%2B%3Di%2Cu%3E%3Dx))%7Blet%20l%3Dnew%20Map%2Cf%3D(T%2CG)%3D%3Est(T%2CG%2Ce%2Cl)%3Bfor(%3Bu%3E%3Dx%3B)rt(f)%2Cu-%3Dx%3BW()%7Db%3DrequestAnimationFrame(Y)%7Ddocument.documentElement.appendChild(e)%2Cwindow%5Bz%5D%3DH%2Cg(%22keydown%22%2CU)%2Cg(%22keyup%22%2CU)%2Cg(%22resize%22%2Cj)%2Cg(%22focusin%22%2CS)%2Cg(%22blur%22%2CS)%2Cg(%22visibilitychange%22%2CS)%2Cg(%22pagehide%22%2CH)%2Cj()%2Cb%3DrequestAnimationFrame(Y)%7D%7D)()%3B" id="try" draggable="false"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 1v18l15-9z"/></svg>在本页试玩</a>
+    </div>
+    <div class="arrow">
+      <svg viewBox="0 0 48 32"><path d="M45 26Q17 32 10 4M3 14 10 3l11 7"/></svg>
+      把黄色按钮拖到书签栏
+    </div>
+  </section>
+  <section class="scene" aria-label="可破坏的工作页面示例">
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i><b>work.local</b><span>×</span></div>
+      <article>
+        <div class="title"><span>今日待办</span><b>03</b></div>
+        <div class="task lavender">修改第 18 版方案</div>
+        <div class="task mint">参加一个超长会议</div>
+        <div class="task coral">下班前交周报</div>
+      </article>
+    </div>
+    <div class="fx" aria-hidden="true">
+      <svg class="boom" viewBox="0 0 140 120"><path stroke="#141728" stroke-width="4" fill="#ff735d" d="M3 68 30 52 8 17 49 32 57 2 75 30 120 6 105 43 137 51 105 68 129 103 83 87 65 118 50 86 15 104 29 73Z"/><path fill="#ffde56" d="M30 64 52 53 40 34 66 45 73 28 79 47 104 41 92 61 108 73 82 71 68 94 62 73 42 82 50 66Z"/></svg>
+      <span class="points">+100</span>
+      <div class="bits"></div>
+      <div class="shots"></div>
+    </div>
+    <canvas width="48" height="52" id="page-battle-demo-ship"></canvas>
+    <svg class="shine" viewBox="0 0 80 80"><path d="M40 3Q44 36 77 40Q44 44 40 77Q36 44 3 40Q36 36 40 3Z" fill="#ffe254" stroke="#151725" stroke-width="4"/></svg>
+    <div class="cross">✦</div>
+  </section>
+</main>
+<footer>
+  <div class="keys">
+    <div><kbd>W</kbd>推进</div><div><kbd>A</kbd><kbd>D</kbd>转向</div><div><kbd>S</kbd>刹车</div><div><kbd>空格</kbd>射击</div><div><kbd>P</kbd>暂停</div><div><kbd>R</kbd>还原</div><div><kbd>Esc</kbd>退出</div>
+  </div>
+  <p>按 <strong>Ctrl + Shift + B</strong> 显示 Chrome 书签栏。拖入后，切到普通网页，点击 <strong>Page Battle</strong> 即可开玩。</p>
+</footer>
+<script>(()=>{var h={"#":"#0b0d31",n:"#272361",b:"#4246ac",v:"#7564ef",l:"#adacff",w:"#fffaf1",s:"#adddff",a:"#578fdc",c:"#43eeff",t:"#0083be",p:"#ff538f",r:"#bc235e",d:"#701c63",h:"#ffa1ac",o:"#ff853c",y:"#ffdb4e",m:"#6dffaf",g:"#19bb9b"};function g(n,a){let t=document.createElement("canvas");return t.width=Math.round(n),t.height=Math.round(a),t}function x(n,a=!0){let t=g(n[0].length*(a?2:1),n.length),s=t.getContext("2d");return n.forEach((r,f)=>[...r].forEach((e,w)=>{h[e]&&(s.fillStyle=h[e],s.fillRect(w,f,1,1),a&&s.fillRect(t.width-1-w,f,1,1))})),t}var d=x(["................##","...............#ww","...............#sw","..............#asw","..............#asw",".............#asww",".............#asww","............#bswww","............#aswnn","...........#aswncc","...........#awncww",".....#.....#sw#cwc","....#w#...#asw#ccc","....#h#...#sww#ttc","....#p#..#asww#btt","....#pr##aswwwnnbb","...#hpp#aswwwssann","...#hppaswwsswwwaa","...#prnswwsawwwwww","..#hprnwwabnwwwwww","..#hprnabb#nwspppp",".#hprawsn##nswshhp",".#ppaswb#nnbaswwww","#hpaswb#nsw#naswww","#paswb#nsww#nbbaaa","#rawn#nsaab##nnnnn","#bn##nnbnnn##bcccc","###...#bccb#######",".......####......."]);function u(n,a,t,s,r,f){let e=s/36;for(let w of[-1,0,1]){let i=a+w*e*9,b=t+e*(w?12:11),l=(f?2:1)*(w?1:1.6)*(5+Math.sin(r*36+w)*1.3)*e;for(let c=0;c<3;c++){let o=(w?2:3)-c*.7;n.fillStyle=["#f74474","#ff922e","#fff36f"][c],n.fillRect(i-o*e,b,2*o*e,l*(.6-.155*c)),n.fillRect(i-o*e*.46,b,.92*o*e,l*(1-.24*c))}}}document.querySelector(".mini").getContext("2d").drawImage(d,0,0);var y=document.getElementById("page-battle-demo-ship"),p=y.getContext("2d");function m(n){p.clearRect(0,0,48,52),u(p,24,19,36,n/1e3,!1),p.drawImage(d,6,5)}m(0);matchMedia("(prefers-reduced-motion: reduce)").matches||setInterval(()=>{!document.hidden&&!document.querySelector("canvas[data-page-battle]")&&m(performance.now())},90);})();
+</script>
+</body>
+</html>

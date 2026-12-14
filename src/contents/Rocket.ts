@@ -1,26 +1,23 @@
-import throttle from 'lodash/throttle'
-import Battle from "./Battle"
+import throttle from "lodash/throttle"
+
 import BattleObject from "./BattleObject"
 import Bullet from "./Bullet"
-import Laser from './Laser'
+import Laser from "./Laser"
 import Point from "./Point"
 
 class Rocket extends BattleObject {
   /** 绘制线条 */
   lines: Point[][] = []
   /** 绘制色 */
-  color = '#20242C'
+  color = "#20242C"
   /** 填充色 */
-  bg = '#ffffff'
+  bg = "#ffffff"
   /** 朝向角度 */
   private _angle: number
   /** 每秒加速度 */
   accelerated = 0
   acceleratedX = 0
   acceleratedY = 0
-  /** 每秒减速度 */
-  deceleratedX = 0
-  deceleratedY = 0
   /** 前进速度 */
   speedX = 0
   speedY = 0
@@ -47,7 +44,11 @@ class Rocket extends BattleObject {
   set angle(angle: number) {
     // 激光跟随
     if (this.laser) {
-      this.laser.start = Rocket.movePointFromAngle(new Point(this.x, this.y), angle, this.w / 2 + this.bulletRadius / 2)
+      this.laser.start = Rocket.movePointFromAngle(
+        new Point(this.x, this.y),
+        angle,
+        this.w / 2 + this.bulletRadius / 2
+      )
       this.laser.angle = angle
     }
     this._angle = angle
@@ -57,40 +58,51 @@ class Rocket extends BattleObject {
   }
 
   set firingRate(firingRate: number) {
-    this.fire = throttle(this._fire.bind(this), firingRate, { trailing: false });
+    this.fire = throttle(this._fire.bind(this), firingRate, { trailing: false })
     this._firingRate = firingRate
   }
   get firingRate() {
     return this._firingRate
   }
 
-  constructor({ x, y, w, h, angle = 0 }: { x: number; y: number; w: number; h: number; angle?: number }) {
+  constructor({
+    x,
+    y,
+    w,
+    h,
+    angle = 0
+  }: {
+    x: number
+    y: number
+    w: number
+    h: number
+    angle?: number
+  }) {
     super({ x, y, w, h })
 
-    this.angle = angle
+    this.angle = 0
     this.lines = [
       [
         new Point(x - w / 2, y - h / 2),
         new Point(x, y + h / 2),
         new Point(x + w / 2, y - h / 2),
         new Point(x, y - h / 4),
-        new Point(x - w / 2, y - h / 2),
+        new Point(x - w / 2, y - h / 2)
       ],
-      [
-        new Point(x, y - h / 4),
-        new Point(x, y + h / 2),
-      ],
+      [new Point(x, y - h / 4), new Point(x, y + h / 2)]
     ]
     // 初始化枪口位置
-    this.getMuzzlePosition()
     this.rotate(angle)
-    this.fire = throttle(this._fire.bind(this), this.firingRate, { trailing: false });
+    this.getMuzzlePosition()
+    this.fire = throttle(this._fire.bind(this), this.firingRate, {
+      trailing: false
+    })
     this.createLase()
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, dt = 1 / 60) {
     // 移动火箭
-    this.move()
+    this.move(dt)
     // 渲染火箭
     ctx.save()
     ctx.strokeStyle = this.color
@@ -111,14 +123,18 @@ class Rocket extends BattleObject {
     ctx.restore()
 
     // 过滤 出边界消失和焰火消失的子弹
-    this.bullets = this.bullets.filter(bullet => bullet.firework ? bullet.firework.blastLines.every(line => line.existed) : bullet.existed)
+    this.bullets = this.bullets.filter((bullet) =>
+      bullet.firework
+        ? bullet.firework.blastLines.some((line) => line.existed)
+        : bullet.existed
+    )
     // 渲染子弹
     this.bullets.forEach((bullet) => {
       if (bullet.existed) {
-        bullet.draw(ctx)
+        bullet.draw(ctx, dt)
       }
       if (bullet.firework) {
-        bullet.firework.draw(ctx)
+        bullet.firework.draw(ctx, dt)
       }
     })
     // 渲染激光
@@ -127,17 +143,13 @@ class Rocket extends BattleObject {
     }
     if (this.laser.fireworks.length) {
       // 过滤已经消失的焰火
-      this.laser.fireworks = this.laser.fireworks.filter(firework => {
-        return firework.blastLines.some(blastLine => blastLine.existed)
+      this.laser.fireworks = this.laser.fireworks.filter((firework) => {
+        return firework.blastLines.some((blastLine) => blastLine.existed)
       })
       this.laser.fireworks.forEach((firework) => {
         firework.draw(ctx)
       })
     }
-  }
-
-  getDecelerated(speed: number) {
-    return -speed * this.deceleratedCoefficient
   }
 
   rotate(angle: number) {
@@ -150,96 +162,62 @@ class Rocket extends BattleObject {
     this.angle += angle
   }
 
-  move() {
-    // 当前帧率得到时间间隔
-    const deltaSecond = 1 / Battle.fps
-    // 理论加速度分量
-    this.acceleratedX = -this.accelerated * Math.sin((this.angle * Math.PI) / 180)
-    this.acceleratedY = this.accelerated * Math.cos((this.angle * Math.PI) / 180)
-    // 理论减速度分量
-    this.deceleratedX = this.getDecelerated(this.speedX)
-    this.deceleratedY = this.getDecelerated(this.speedY)
-    // 实际加速度
-    const ax = this.acceleratedX + this.deceleratedX
-    const ay = this.acceleratedY + this.deceleratedY
-    this.speedX += ax * deltaSecond
-    this.speedY += ay * deltaSecond
-    // 当前帧移动的距离 x = v0 * t + 1/2 * a * t^2
-    const deltaX = this.speedX * deltaSecond + 0.5 * ax * deltaSecond * deltaSecond
-    const deltaY = this.speedY * deltaSecond + 0.5 * ay * deltaSecond * deltaSecond
-    // 保存当前位置
-    this.x += deltaX
-    this.y += deltaY
-    // 边界检测
-    const isXOut = this.lines.every(line => {
-      return line.every(point => {
-        return point.x > window.innerWidth || point.x < 0
-      })
-    })
-    const isYOut = this.lines.every(line => {
-      return line.every(point => {
-        return point.y > window.innerHeight || point.y < 0
-      })
-    })
-    // 移动所有点
-    this.lines = this.lines.map((line) => {
-      return line.map((point) => {
-        const newPoint = new Point(point.x + deltaX, point.y + deltaY)
-        if (isXOut) {
-          if (newPoint.x > window.innerWidth) {
-            newPoint.x = newPoint.x - window.innerWidth
-          }
-          if (newPoint.x < 0) {
-            newPoint.x = newPoint.x + window.innerWidth
-          }
-        }
-        if (isYOut) {
-          if (newPoint.y > window.innerHeight) {
-            newPoint.y = newPoint.y - window.innerHeight
-          }
-          if (newPoint.y < 0) {
-            newPoint.y = newPoint.y + window.innerHeight
-          }
-        }
-        return newPoint
-      })
-    });
-    // 超出移动中心点
-    if (isXOut) {
-      if (this.x > window.innerWidth) {
-        this.x = this.x - window.innerWidth
+  move(dt: number) {
+    const rad = (this.angle * Math.PI) / 180
+    this.acceleratedX = -this.accelerated * Math.sin(rad)
+    this.acceleratedY = this.accelerated * Math.cos(rad)
+    // dv/dt = a - kv. Integrate both velocity and displacement over this frame.
+    const k = Math.max(0.001, this.deceleratedCoefficient)
+    const duration = -Math.expm1(-k * dt) / k
+    const dx =
+      this.speedX * duration + (this.acceleratedX * (dt - duration)) / k
+    const dy =
+      this.speedY * duration + (this.acceleratedY * (dt - duration)) / k
+    this.speedX += (this.acceleratedX - k * this.speedX) * duration
+    this.speedY += (this.acceleratedY - k * this.speedY) * duration
+
+    // Wrap the whole ship together, including after a viewport resize.
+    const wrap = (value: number, size: number) =>
+      size > 0 ? ((value % size) + size) % size : value
+    const x = wrap(this.x + dx, window.innerWidth)
+    const y = wrap(this.y + dy, window.innerHeight)
+    for (const line of this.lines)
+      for (const point of line) {
+        point.x += x - this.x
+        point.y += y - this.y
       }
-      if (this.x < 0) {
-        this.x = this.x + window.innerWidth
-      }
-    }
-    if (isYOut) {
-      if (this.y > window.innerHeight) {
-        this.y = this.y - window.innerHeight
-      }
-      if (this.y < 0) {
-        this.y = this.y + window.innerHeight
-      }
-    }
+    this.x = x
+    this.y = y
     this.getMuzzlePosition()
-    // 移动激光
     this.laser.start = this.muzzle
   }
 
   private _fire() {
-    const { x, y } = this.muzzle;
-    this.bullets.push(new Bullet({ x, y, angle: this.angle, r: this.bulletRadius, speed: this.bulletSpeed }));
+    const { x, y } = this.muzzle
+    this.bullets.push(
+      new Bullet({
+        x,
+        y,
+        angle: this.angle,
+        r: this.bulletRadius,
+        speed: this.bulletSpeed
+      })
+    )
   }
   fire: () => void
 
   createLase() {
     const laserStart = this.muzzle
-    this.laser = new Laser(laserStart, this.angle, this.laserRadius);
+    this.laser = new Laser(laserStart, this.angle, this.laserRadius)
   }
 
   // 计算枪口位置
   getMuzzlePosition() {
-    this.muzzle = Rocket.movePointFromAngle(new Point(this.x, this.y), this.angle, this.w / 2 + this.bulletRadius / 2)
+    this.muzzle = Rocket.movePointFromAngle(
+      new Point(this.x, this.y),
+      this.angle,
+      this.w / 2 + this.bulletRadius / 2
+    )
   }
 }
 

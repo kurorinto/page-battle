@@ -1,94 +1,61 @@
-import type { PlasmoCSConfig, PlasmoCSUIProps } from "plasmo"
-import { useCallback, useEffect, useRef, type FC } from "react"
+import type { PlasmoCSConfig } from "plasmo"
+import { useEffect, useRef } from "react"
 
 import { getCache, type PageBattleData } from "~utils"
 
 import Battle from "./Battle"
 
-type MessageHandler = Parameters<typeof chrome.runtime.onMessage.addListener>[0]
+export const config: PlasmoCSConfig = { matches: ["<all_urls>"] }
 
-// 进行 content_scripts 的配置
-export const config: PlasmoCSConfig = {
-  matches: ["<all_urls>"]
-}
-
-const MyPopup: FC<PlasmoCSUIProps> = ({ anchor }) => {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const battle = useRef<Battle>()
-
-  // 初始化
-  const init = async () => {
-    const cacheData = await getCache()
-    setGameSettings(cacheData)
-  }
-
-  const createBattle = () => {
-    if (!containerRef.current) return
-    battle.current = new Battle(containerRef.current)
-  }
-
-  const destroyBattle = () => {
-    battle.current?.destroy()
-  }
-
-  const setGameSettings = (data: PageBattleData) => {
-    Object.keys(data).forEach((key: keyof PageBattleData) => {
-      switch (key) {
-        case "started":
-          data.started ? createBattle() : destroyBattle()
-          break
-        case 'maxFps':
-          battle.current.maxFps = data.maxFps
-          break
-        case 'rocketAccelerated':
-          battle.current.rocketAccelerated = data.rocketAccelerated
-          break
-        case 'rocketDeceleratedCoefficient':
-          battle.current.rocket.deceleratedCoefficient = data.rocketDeceleratedCoefficient
-          break
-        case 'rocketDegSpeed':
-          battle.current.rocket.degSpeed = data.rocketDegSpeed
-          break
-        case 'bulletSpeed':
-          battle.current.rocket.bulletSpeed = data.bulletSpeed
-          break
-        case 'firingRate':
-          battle.current.rocket.firingRate = data.firingRate
-          break
-        default:
-          break
-      }
-    })
-  }
-
-  const messageHandler = useCallback<MessageHandler>((messageJSON, sender) => {
-    if (sender.id === chrome.runtime.id) {
-      const data: PageBattleData = JSON.parse(messageJSON)
-      setGameSettings(data)
-    }
-  }, [])
-
+export default function PageBattle() {
+  const container = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    init()
-    chrome.runtime.onMessage.addListener(messageHandler)
-
+    let battle: Battle | undefined
+    let stopped = false
+    let settings: PageBattleData = {}
+    function apply() {
+      if (stopped || !container.current) return
+      if (!settings.started) {
+        battle?.destroy()
+        battle = undefined
+        return
+      }
+      battle ??= new Battle(container.current)
+      const s = settings
+      battle.maxFps = s.maxFps ?? 60
+      battle.rocketAccelerated = s.rocketAccelerated ?? 1200
+      battle.rocket.deceleratedCoefficient = s.rocketDeceleratedCoefficient ?? 2
+      battle.rocket.degSpeed = s.rocketDegSpeed ?? 300
+      battle.rocket.bulletSpeed = s.bulletSpeed ?? 500
+      if (s.firingRate && s.firingRate !== battle.rocket.firingRate) {
+        battle.rocket.firingRate = s.firingRate
+      }
+    }
+    const receive = (message: string, sender: chrome.runtime.MessageSender) => {
+      if (sender.id !== chrome.runtime.id || typeof message !== "string") return
+      settings = { ...settings, ...JSON.parse(message) }
+      apply()
+    }
+    chrome.runtime.onMessage.addListener(receive)
+    getCache().then((cache) => {
+      settings = { ...cache, ...settings }
+      apply()
+    })
     return () => {
-      chrome.runtime.onMessage.removeListener(messageHandler)
+      stopped = true
+      chrome.runtime.onMessage.removeListener(receive)
+      battle?.destroy()
     }
   }, [])
-
   return (
     <div
-      ref={containerRef}
+      ref={container}
       style={{
         position: "fixed",
-        left: 0,
-        top: 0,
+        inset: 0,
         zIndex: 19980403,
         pointerEvents: "none"
       }}
     />
   )
 }
-
-export default MyPopup

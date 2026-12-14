@@ -149,7 +149,7 @@ class BattleObject {
 
   static getElementFromPoint(point: Point) {
     let el = document.elementFromPoint(point.x, point.y)
-    if (!el) {
+    if (!el || el === document.body || el === document.documentElement) {
       return null
     }
     // 如果有子元素，递归遍历所有的后代元素，如果宽度/高度为0，获取这个元素

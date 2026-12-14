@@ -32,7 +32,8 @@ const Popup = () => {
   }
 
   const pageBattleDataSetter = <T extends keyof PageBattleData>(name: T, value: PageBattleData[T]) => {
-    setPageBattleData({ ...pageBattleData, [name]: value })
+    if (!loaded) return
+    setPageBattleData(previous => ({ ...previous, [name]: value }))
     // 发送消息给content
     sendMessageToContent({ [name]: value })
   }
@@ -42,8 +43,8 @@ const Popup = () => {
   }, [])
 
   useEffect(() => {
-    setCache(pageBattleData)
-  }, [pageBattleData])
+    if (loaded) setCache(pageBattleData)
+  }, [pageBattleData, loaded])
 
   return (
     <div className="w-[360px] p-[8px] flex flex-col gap-y-[12px] bg-[#fff]">
