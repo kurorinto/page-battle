@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dir = join(root, 'bookmark')
-const [bundle, html, css, preview] = await Promise.all([
+const [bundle, html, css, favicon, preview] = await Promise.all([
   build({
     entryPoints: [join(dir, 'play.mjs')],
     bundle: true,
@@ -17,6 +17,7 @@ const [bundle, html, css, preview] = await Promise.all([
   }),
   readFile(join(dir, 'install.html'), 'utf8'),
   readFile(join(dir, 'install.css'), 'utf8'),
+  readFile(join(dir, 'favicon.svg')),
   build({
     entryPoints: [join(dir, 'preview.mjs')],
     bundle: true,
@@ -55,8 +56,14 @@ for (const [folder, name] of [
 ]) {
   const dest = join(root, folder)
   await mkdir(dest, { recursive: true })
+  // GitHub Pages serves the icon under /page-battle/. The offline file travels alone.
+  const online = folder === 'docs'
+  const page = online
+    ? installer
+    : installer.replace('./favicon.svg', 'data:image/svg+xml;base64,' + favicon.toString('base64'))
+  if (online) await writeFile(join(dest, 'favicon.svg'), favicon)
   await Promise.all([
-    writeFile(join(dest, name), installer),
+    writeFile(join(dest, name), page),
     writeFile(join(dest, 'Page Battle Bookmarks.html'), bookmarks)
   ])
 }
