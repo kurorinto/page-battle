@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+  <title>Page Battle</title>
+  <path fill="#0b0d31" d="M7 0h2v2h1v2h1v3h1V6h2v3h1v2h1v3h-2v-1h-2v1H4v-1H2v1H0v-3h1V9h1V6h2v1h1V4h1V2h1Z"/>
+  <path fill="#578fdc" d="M7 2h2v2h1v4h2v2h1v2h-2v-1h-1v2H6v-2H5v1H3v-2h1V8h2V4h1Z"/>
+  <path fill="#fffaf1" d="M7 2h2v2h1v5h1v1h-1v2H6v-2H5V9h1V4h1Z"/>
+  <path fill="#0b0d31" d="M7 5h2v1h1v3H6V6h1Z"/>
+  <path fill="#43eeff" d="M7 6h2v2H7Z"/>
+  <path fill="#ff538f" d="M2 9h1V7h1v4H3v1H1v-1h1Zm12 0h-1V7h-1v4h1v1h2v-1h-1ZM6 10h4v1H6Z"/>
+  <path fill="#ff853c" d="M4 13h2v2H4Zm6 0h2v2h-2Zm-3 0h2v3H7Z"/>
+  <path fill="#ffdb4e" d="M7 13h2v2H7Z"/>
+</svg>
